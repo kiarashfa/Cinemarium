@@ -2587,5 +2587,140 @@ def mr_robot():
     _flat_normals('Business_Male_01', 'm005_body_normal.tga', 'tyrell', B.grow(suit.astype(np.float32), 4) * 0.5)
 
 
+def _print_blouse(B, rng):
+    """A cream blouse's small print (Cuddy's in 'Que Sera Sera'): brown and dusty-rose sprigs scattered on cream."""
+    x, z = np.nan_to_num(B.x), np.nan_to_num(B.z)
+    u, v = (x / 0.035) % 1, (z / 0.035) % 1
+    cell = (np.floor(x / 0.035) * 7 + np.floor(z / 0.035) * 13) % 5
+    dot = (((u - 0.5) ** 2 + (v - 0.5) ** 2) < 0.07).astype(np.float32)
+    ground, brown, rose = (np.array(c, np.float32)[None, None] / 255 for c in ((222, 208, 184), (110, 78, 56), (168, 112, 108)))
+    col = ground * (1 - dot[..., None]) + np.where((cell < 2)[..., None], brown, rose) * dot[..., None]
+    return col
+
+
+def house_md():
+    """The diagnostics room in the third season (2006): House (Business_Male_01, under the sculpted head) in a charcoal
+    blazer, a dark blue shirt open over a dark grey tee, dark jeans, grey and white sneakers; Foreman (Male_Adult_12,
+    under the sculpted head) in a white lab coat over a white shirt and a mustard tie, charcoal trousers, black shoes;
+    Chase (Male_Adult_08) in a burgundy shirt and a dark tie, charcoal trousers, his hair dark blond; Cameron
+    (Medical_Female_02) in her white coat over a plum blouse, dark trousers, her hair dark brown; Cuddy
+    (Business_Female_03, under the sculpted head) in a black fitted jacket over a cream print blouse, a charcoal pencil
+    skirt, black heels."""
+    rng = np.random.default_rng(2006)
+    pat = _gt_pat
+    fill = lambda b, B, mask, colour, pattern=None, **kw: _gt_fill(b, B, mask, colour, pattern, **{'grow': 22, **kw})
+    hands_of = lambda B, r, px=6: B.grow(B.where(r['hands']).astype(np.float32), px).astype(bool)
+
+    # ---- House (Business_Male_01, m005): the suit's jacket charcoal, the shirt dark blue and open (no tie: the tie's
+    # strip becomes the tee and the shirt's placket), jeans for the trousers, sneakers
+    tex = 'm005_body_color.tga'
+    b = load('Business_Male_01', tex); B = Body(tex); r = _gt_regions(B); neck, pel = r['neck'], r['pel']
+    x, z, y = np.nan_to_num(B.x), np.nan_to_num(B.z), np.nan_to_num(B.y)
+    H, S, V = hsv(b)
+    tie_ = (S > 0.4) & ((H < 25) | (H > 330)) & (V > 0.12) & ~hands_of(B, r)
+    shirt = B.where((V > 0.55) & (S < 0.15) & (r['torso'] | r['arms']) & ~r['hands']) | tie_
+    b = fill(b, B, shirt, (44, 58, 96), np.clip(pat(B, 'stretch_poplin', 0.12, 0.6), 0.9, 1.1), k=0.5, flatten=2, grow=3)
+    tee = B.where(r['torso'] & (y < -0.03) & (np.abs(x) < 0.026 * np.clip((z - (neck - 0.13)) / 0.08, 0, 1) + 0.001) & (z > neck - 0.13))
+    b = fill(b, B, tee, (52, 52, 56), np.clip(pat(B, 'cotton_jersey', 0.1, 0.6), 0.9, 1.1), k=0.4, flatten=2, grow=2)
+    belt = pel - 0.08
+    jacket = ((r['torso'] & (z > belt)) | r['arms']) & ~r['hands'] & ~shirt & ~tee
+    b = fill(b, B, jacket, (56, 56, 60), np.clip(pat(B, 'poly_wool_herringbone', 0.14, 0.7), 0.86, 1.14), k=0.55, flatten=4, grow=4)
+    legs = (r['thighs'] | B.where(r['calves'] & (z > 0.09)) | B.where(r['torso'] & (z <= belt))) & ~jacket
+    b = fill(b, B, legs, (40, 46, 64), np.clip(pat(B, 'denim_fabric_04', 0.12, 0.7), 0.85, 1.15), k=0.55, flatten=2, grow=4)
+    feet = r['feet'] | B.where(r['calves'] & (z <= 0.09))
+    b = fill(b, B, feet, (78, 80, 84), k=0.5, flatten=1, grow=6)
+    sole = B.where(feet & (z < 0.025))
+    b = fill(b, B, sole, (214, 214, 210), k=0.3, flatten=0, grow=1)
+    save(b, 'house', tex)
+    _flat_normals('Business_Male_01', 'm005_body_normal.tga', 'house', B.grow((jacket | legs).astype(np.float32), 4) * 0.5)
+
+    # ---- Foreman (Male_Adult_12, m007): the denim jacket made the white coat (its lapels and its length painted), the
+    # white shirt and mustard tie in the V, charcoal trousers, black shoes
+    tex = 'm007_body_color.tga'
+    b = load('Male_Adult_12', tex); B = Body(tex); r = _gt_regions(B); neck, pel = r['neck'], r['pel']
+    x, z, y = np.nan_to_num(B.x), np.nan_to_num(B.z), np.nan_to_num(B.y)
+    coat = (B.where(r['torso']) | r['arms']) & ~r['hands']
+    b = fill(b, B, coat, (232, 234, 234), np.clip(pat(B, 'stretch_poplin', 0.14, 0.5), 0.94, 1.06), k=0.45, flatten=3, grow=4)
+    v_open = 0.022 + 0.05 * np.clip((z - (neck - 0.3)) / 0.26, 0, 1)
+    shirt = B.where(r['torso'] & (y < -0.03) & (np.abs(x) < v_open) & (z > neck - 0.3) & (z < neck + 0.01))
+    b = fill(b, B, shirt, (238, 238, 234), k=0.35, flatten=1, grow=2)
+    tie_ = B.where(shirt & (np.abs(x) < 0.012 + 0.012 * np.clip((neck - 0.04 - z) / 0.2, 0, 1)) & (z < neck - 0.02))
+    b = fill(b, B, tie_, (178, 142, 52), k=0.4, flatten=0, grow=1)
+    lapel = B.where(r['torso'] & (y < -0.03) & (np.abs(np.abs(x) - v_open) < 0.008) & (z > neck - 0.3) & (z < neck))
+    b = fill(b, B, lapel, (206, 208, 208), k=0.3, flatten=0, grow=1)
+    pocket = B.where(r['torso'] & (y < -0.03) & (np.abs(x - 0.1) < 0.035) & (np.abs(z - (neck - 0.17)) < 0.004))
+    b = fill(b, B, pocket, (196, 198, 198), k=0.3, flatten=0, grow=0)
+    badge = B.where(r['torso'] & (y < -0.03) & (np.abs(x - 0.105) < 0.018) & (np.abs(z - (neck - 0.21)) < 0.024))
+    b = fill(b, B, badge, (200, 204, 214), k=0.2, flatten=0, grow=0)
+    legs = (r['thighs'] | B.where(r['calves'] & (z > 0.09))) & ~coat
+    b = fill(b, B, legs, (44, 44, 48), np.clip(pat(B, 'poly_wool_herringbone', 0.14, 0.5), 0.9, 1.1), k=0.5, flatten=3, grow=4)
+    feet = r['feet'] | B.where(r['calves'] & (z <= 0.09))
+    b = fill(b, B, feet, (14, 14, 16), k=0.5, flatten=1, grow=6)
+    save(b, 'foreman', tex)
+    _flat_normals('Male_Adult_12', 'm007_body_normal.tga', 'foreman', B.grow((coat | legs).astype(np.float32), 4) * 0.7)
+
+    # ---- Chase (Male_Adult_08, m014): the light blue shirt burgundy, a dark tie, charcoal trousers, black shoes; his
+    # hair dark blond (the cards and the scalp)
+    tex = 'm014_body_color.tga'
+    b = load('Male_Adult_08', tex); B = Body(tex); r = _gt_regions(B); neck, pel = r['neck'], r['pel']
+    x, z, y = np.nan_to_num(B.x), np.nan_to_num(B.z), np.nan_to_num(B.y)
+    belt = pel - 0.02
+    shirt = ((r['torso'] & (z > belt)) | r['arms']) & ~r['hands']
+    b = fill(b, B, shirt, (92, 22, 30), np.clip(pat(B, 'stretch_poplin', 0.12, 0.6), 0.9, 1.1), k=0.55, flatten=3, grow=4)
+    tie_ = B.where(r['torso'] & (y < -0.03) & (np.abs(x) < 0.011 + 0.014 * np.clip((neck - 0.05 - z) / 0.25, 0, 1)) & (z < neck - 0.005) & (z > neck - 0.36))
+    b = fill(b, B, tie_, (30, 30, 40), np.clip(pat(B, 'floral_jacquard', 0.04, 1.0), 0.8, 1.2), k=0.4, flatten=0, grow=1)
+    legs = (r['thighs'] | B.where(r['calves'] & (z > 0.09)) | B.where(r['torso'] & (z <= belt))) & ~shirt
+    b = fill(b, B, legs, (48, 48, 52), np.clip(pat(B, 'poly_wool_herringbone', 0.14, 0.5), 0.9, 1.1), k=0.5, flatten=3, grow=4)
+    feet = r['feet'] | B.where(r['calves'] & (z <= 0.09))
+    b = fill(b, B, feet, (16, 14, 14), k=0.5, flatten=1, grow=6)
+    save(b, 'chase', tex)
+    _flat_normals('Male_Adult_08', 'm014_body_normal.tga', 'chase', B.grow((shirt | legs).astype(np.float32), 4) * 0.6)
+    _hair_recolour('Male_Adult_08', 'm014_opacity_color.tga', 'chase', 'm014_opacity_color.tga', (150, 118, 72), contrast=1.0, shine=0.9)
+    htex = 'm014_head_color.tga'; h = load('Male_Adult_08', htex); Hd = Body(htex)
+    h, hm, brow = _gt_head_hair(h, Hd, (126, 98, 60))
+    save(h, 'chase', htex)
+
+    # ---- Cameron (Medical_Female_02, f153): her own white coat kept; the blouse under it plum; dark trousers; dark
+    # brown hair
+    tex = 'f153_body_color.tga'
+    b = load('Medical_Female_02', tex); B = Body(tex); r = _gt_regions(B); neck, pel = r['neck'], r['pel']
+    x, z, y = np.nan_to_num(B.x), np.nan_to_num(B.z), np.nan_to_num(B.y)
+    H, S, V = hsv(b)
+    under = B.where(r['torso'] & (S > 0.12) & (V < 0.85) & (V > 0.1) & (y < 0.0) & (z > pel))   # the coloured top in the coat's opening
+    b = fill(b, B, under, (88, 44, 78), np.clip(pat(B, 'crepe_satin', 0.1, 0.5), 0.9, 1.1), k=0.5, flatten=2, grow=2)
+    legs = B.where((r['thighs'] | r['calves']) & (V < 0.5) & (z > 0.09) & (z < pel - 0.12))
+    b = fill(b, B, legs, (34, 34, 38), k=0.5, flatten=3, grow=4)
+    save(b, 'cameron', tex)
+    for name in ('f153_opacity_color.tga',):
+        if os.path.exists(os.path.join(AV, 'Medical_Female_02', 'Textures', name)):
+            _hair_recolour('Medical_Female_02', name, 'cameron', name, (56, 38, 28), contrast=1.0, shine=0.8)
+    htex = 'f153_head_color.tga'
+    if os.path.exists(os.path.join(AV, 'Medical_Female_02', 'Textures', htex)):
+        h = load('Medical_Female_02', htex); Hd = Body(htex)
+        h, hm, brow = _gt_head_hair(h, Hd, (50, 34, 26), front=0.07)
+        save(h, 'cameron', htex)
+
+    # ---- Cuddy (Business_Female_03, f016): the beige suit's jacket black, a cream print blouse in its V, the skirt
+    # charcoal, bare legs, black heels
+    tex = 'f016_body_color.tga'
+    b = load('Business_Female_03', tex); B = Body(tex); r = _gt_regions(B); neck, pel = r['neck'], r['pel']
+    x, z, y = np.nan_to_num(B.x), np.nan_to_num(B.z), np.nan_to_num(B.y)
+    H, S, V = hsv(b)
+    skin = B.where(B.part('Head') | r['hands'] | (r['calves'] & (z > 0.09)))   # her own skin: head, hands, the legs below the hem
+    neckline = B.where(r['torso'] & (y < -0.02) & (z > neck - 0.04))
+    skin = skin | neckline
+    jacket = (B.where(r['torso'] & (z > pel - 0.02)) | r['arms']) & ~r['hands'] & ~skin
+    b = fill(b, B, jacket, (22, 22, 25), np.clip(pat(B, 'wool_boucle', 0.1, 0.6), 0.88, 1.12), k=0.5, flatten=3, grow=4)
+    v_open = 0.03 + 0.05 * np.clip((z - (neck - 0.24)) / 0.2, 0, 1)
+    blouse = B.where(r['torso'] & (y < -0.02) & (np.abs(x) < v_open) & (z > neck - 0.24) & (z < neck - 0.03)) & ~skin
+    b = _paint(b, soft(B.grow(blouse.astype(np.float32), 2), 0.7), _print_blouse(B, rng), k=0.4, flatten=2)
+    skirt = B.where((r['thighs'] | (r['torso'] & (z <= pel - 0.02))) & (z > r['knee'] - 0.04)) & ~skin
+    b = fill(b, B, skirt, (52, 52, 56), np.clip(pat(B, 'poly_wool_herringbone', 0.12, 0.5), 0.9, 1.1), k=0.5, flatten=3, grow=4)
+    feet = r['feet'] & ~skin
+    b = fill(b, B, feet, (12, 12, 14), k=0.4, flatten=1, grow=4)
+    save(b, 'cuddy', tex)
+    _flat_normals('Business_Female_03', 'f016_body_normal.tga', 'cuddy', B.grow((jacket | skirt).astype(np.float32), 4) * 0.6)
+
+
 if __name__ == '__main__':
     globals()[sys.argv[1].replace('-', '_')]()

@@ -53,7 +53,8 @@ Released into the public domain under [CC0 1.0](https://creativecommons.org/publ
   *standing_picture_frame_01*, *standing_picture_frame_02*, *antique_ceramic_vase_01*, *ClassicConsole_01*,
   *pachira_aquatica_01*, *horse_statue_01*, *wine_bottles_01*, *Rockingchair_01*, *alarm_clock_01*,
   *painted_wooden_nightstand*, *security_camera_01*, *service_pistol*, *cardboard_box_01*, *plastic_crate_01*,
-  *metal_trash_can*, *korean_fire_extinguisher_01*.
+  *metal_trash_can*, *korean_fire_extinguisher_01*, *mid_century_lounge_chair*, *clipboard*, *potted_plant_01*,
+  *potted_plant_04*, *classic_laptop*, *book_encyclopedia_set_01*.
 - [ambientCG](https://ambientcg.com): *Carpet012*, *Carpet013*.
 
 ## The cat: CC BY 4.0
@@ -159,6 +160,42 @@ Licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) and obtained 
 - Elliot Alderson's, Mr. Robot's and Tyrell Wellick's heads in the Mr. Robot room were made with
   [Tripo Studio](https://studio.tripo3d.ai) from the series' cast portraits, then simplified, cut to the head and neck
   and set on Rocketbox bodies; Elliot's colour corrected.
+
+## House's, Cuddy's and Foreman's heads
+
+- Gregory House's, Lisa Cuddy's and Eric Foreman's heads in the House M.D. room were made with
+  [Tripo Studio](https://studio.tripo3d.ai) from the series' cast portraits, then simplified, cut to the head and neck
+  (Cuddy's long hair kept) and set on Rocketbox bodies. Chase and Cameron wear their Rocketbox avatars' own heads.
+
+## The diagnostics room: CC BY 4.0
+
+Licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They furnish the House M.D. room; each was
+simplified, scaled and recoloured where noted.
+
+- ["Navy Chair Emeco 1006"](https://sketchfab.com/3d-models/navy-chair-emeco-1006-cc17b6d209ff408e8459442660747293) by
+  [oyez](https://sketchfab.com/oyez) (brushed aluminium).
+- ["3D Eames Lounge Chair & Ottoman"](https://sketchfab.com/3d-models/3d-eames-lounge-chair-ottoman-364a26b67bc145e49bffa117c41b330d)
+  by [offshoreclipping](https://sketchfab.com/offshoreclipping) (its leather made white).
+- ["Medical X-ray Image Viewer"](https://sketchfab.com/3d-models/medical-x-ray-image-viewer-200-uploads-1caaa90f0e6b48d08109e517ddd8aab0)
+  by [re1monsen](https://sketchfab.com/re1monsen).
+- ["Coffee Maker"](https://sketchfab.com/3d-models/coffee-maker-383923d4412f4b66937d9c1779a9a0a2) by
+  [Ryan_Nein](https://sketchfab.com/Ryan_Nein).
+- ["Ergonomic mesh office chair"](https://sketchfab.com/3d-models/ergonomic-mesh-office-chair-cd5ef0305d8545dd8cd934ebb99cf7d5)
+  by [guillaumecrz](https://sketchfab.com/guillaumecrz).
+- ["Wassily Chair"](https://sketchfab.com/3d-models/wassily-chair-6e4123c255654de993fab5576ef5084f) by
+  [renderedbyzhai](https://sketchfab.com/renderedbyzhai).
+- ["Realistic HD Bamboo palm (29/30)"](https://sketchfab.com/3d-models/realistic-hd-bamboo-palm-2930-d0a6acb1b4e047a4a0f4dd579125fff0)
+  by [PlantCatalog](https://sketchfab.com/PlantCatalog).
+- ["Drum shade floor lamp"](https://sketchfab.com/3d-models/drum-shade-floor-lamp-1aa6739d774348efa691340e3a12b870) by
+  [alpaca.](https://sketchfab.com/alpaca.).
+- ["Range Hood (Kitchen Hood)"](https://sketchfab.com/3d-models/range-hood-kitchen-hood-e846cb48e88446808af55976ff76b1da)
+  by [govindu94](https://sketchfab.com/govindu94) (brushed steel).
+- ["Microwave"](https://sketchfab.com/3d-models/microwave-xyz-school-homework-6e4cc39012504c99b7841314f2218e0e) by
+  [mariaSavels](https://sketchfab.com/mariaSavels).
+- ["Coat Rack"](https://sketchfab.com/3d-models/coat-rack-72e821fc75d9473183a63d548959693b) by
+  [Whostea](https://sketchfab.com/Whostea) (chromed).
+- ["Office Phone"](https://sketchfab.com/3d-models/office-phone-4176a01b6d0b4d13ad165c0df278a6b5) by
+  [maxdragon](https://sketchfab.com/maxdragon).
 
 ## The Red Room: CC BY 4.0
 

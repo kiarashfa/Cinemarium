@@ -41,6 +41,15 @@ HEADS = {
                    crop=(-0.43, -0.33, 0.0, 9.0, 0.0), neck=(0.24, -0.85)),          # its base slants (lowest under the chin): cut just above it
     'elliot': dict(src=os.path.join(cine.CACHE, 'tripo', 'mr_8e6c_meshopt.glb'), ratio=0.03, turn=-90, regrade=((176, 132, 110), 0.85),   # a grey-graded promo: given his skin
                    crop=(-0.17, -0.09, 0.0, 0.15, 0.115), neck=(0.105, -0.55)),
+    # House M.D.: from the actors' portraits, made in Tripo Studio
+    # (House's a bust in his collar: cut on a slant under the jaw, a neck made; Cuddy's long hair kept, cut just above
+    # her necklace; Foreman's a closed head: uncapped, a neck made)
+    'house': dict(src=os.path.join(cine.CACHE, 'tripo', 'house-md', 'house.glb'), ratio=0.03, turn=-90, regrade=((200, 156, 132), 0.0),
+                  crop=(-0.45, -0.15, 0.0, 0.19, 0.0), neck=(0.19, -0.85)),
+    'cuddy': dict(src=os.path.join(cine.CACHE, 'tripo', 'house-md', 'cuddy.glb'), ratio=0.03, turn=-90,
+                  crop=(-0.3, -0.34, 0.0, 9.0, 0.0)),
+    'foreman': dict(src=os.path.join(cine.CACHE, 'tripo', 'house-md', 'foreman.glb'), ratio=0.03, turn=-90, regrade=((112, 74, 56), 0.0), uncap=0.03,
+                    crop=(-9.0, -9.0, 0.0, 9.0, 0.0), neck=(0.22, -0.85)),
 }
 SIZE = 2048
 

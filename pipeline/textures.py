@@ -1647,6 +1647,136 @@ def mr_robot(out):
     Tm.save(f'{out}/screen_terminal.jpg', quality=92)
 
 
+def house_md(out):
+    """The Department of Diagnostic Medicine (Princeton-Plainsboro, the third season): sapele panelling read as a warm
+    orange-red, sage paint, a charcoal carpet, the corridor's pale tiles; the medical books' spines; the office door's
+    frosted lettering; the giant red and white ball on House's desk; the whiteboard's ghosted marker."""
+    from PIL import ImageDraw, ImageFont
+    ph = lambda i, m: os.path.join(CACHE, 'polyhaven', i, f'{m}.png')
+    acg = lambda i, m: os.path.join(CACHE, 'ambientcg', i, f'{i}_2K-JPG_{m}.jpg')
+    lin = lambda c: srgb_to_lin(np.array(c, np.float32) / 255)
+    rng = np.random.default_rng(2006)
+    def font(name, size):
+        for n in (name, 'arial.ttf'):
+            try: return ImageFont.truetype(n, size)
+            except OSError: pass
+        return ImageFont.load_default()
+    # the carpet: a dense charcoal loop pile
+    tint(acg('Carpet013', 'Color'), f'{out}/carpet_color.jpg', (58, 58, 62), contrast=0.7)
+    copy(acg('Carpet013', 'NormalGL'), f'{out}/carpet_normal.jpg', size=1024)
+    copy(acg('Carpet013', 'Roughness'), f'{out}/carpet_rough.jpg', size=1024, mode='L')
+    # the corridor: large pale tiles, warm grey
+    tint(ph('large_floor_tiles_02', 'Diffuse'), f'{out}/tile_color.jpg', (184, 178, 166), contrast=0.8)
+    copy(ph('large_floor_tiles_02', 'nor_gl'), f'{out}/tile_normal.jpg', size=1024)
+    copy(ph('large_floor_tiles_02', 'Rough'), f'{out}/tile_rough.jpg', size=1024, mode='L')
+    # the panelling: sapele veneer, the show's orange-red
+    tint(ph('sapele_veneer', 'Diffuse'), f'{out}/panel_color.jpg', (124, 50, 30), size=2048, contrast=1.15)
+    # outside the office's windows (seen in slivers between the blinds): a pale overcast sky, campus trees, a brick
+    # wing across the lawn (u along the wall, v up)
+    Wo, Ho = 2048, 512; Y = np.linspace(0, 1, Ho)[:, None, None]
+    sky = lin((214, 224, 236)) * (1 - Y) + lin((236, 238, 238)) * Y
+    O = np.repeat(sky, Wo, axis=1)
+    trees = _noise(Wo, 18, 5)[:Ho] if Ho <= Wo else None
+    crown = 0.55 + 0.25 * np.asarray(Image.fromarray((_noise(Wo, 40, 6) * 255).astype(np.uint8)).resize((Wo, 1)), np.float32)[0] / 255
+    rows = np.arange(Ho)[:, None] / Ho
+    tm = (rows > (1 - crown[None, :])).astype(np.float32)
+    leaf = (lin((70, 92, 58)) * (0.7 + 0.5 * trees[..., None]))
+    O = O * (1 - tm[..., None]) + leaf * tm[..., None]
+    bm_ = ((rows > 0.62) & (rows < 0.9)).astype(np.float32) * (np.sin(np.arange(Wo) / Wo * 6.28 * 3) > -0.2)[None, :]
+    O = O * (1 - bm_[..., None]) + lin((150, 82, 60))[None, None] * bm_[..., None]
+    _save(O, f'{out}/outside.jpg')
+    copy(ph('sapele_veneer', 'nor_gl'), f'{out}/panel_normal.jpg', size=1024)
+    # paint: the suite's sage, the corridor's warm white, the soffits
+    tint(ph('painted_plaster_wall', 'Diffuse'), f'{out}/sage_color.jpg', (168, 176, 150), size=1024, contrast=0.2)
+    tint(ph('painted_plaster_wall', 'Diffuse'), f'{out}/white_color.jpg', (226, 223, 214), size=1024, contrast=0.2)
+    copy(ph('painted_plaster_wall', 'nor_gl'), f'{out}/paint_normal.jpg', size=1024)
+    # the medical books: 1024 x 512, rows of spines (u across, v up): textbooks in red, green, navy, cream, black,
+    # gold bands and titles, a few journals; each row a shelf's worth (u 0..1 = 0.9 m of books)
+    W_, H_ = 2048, 1024; B = Image.new('RGB', (W_, H_), (40, 36, 32)); d = ImageDraw.Draw(B)
+    cols = [(130, 22, 26), (24, 64, 40), (26, 36, 72), (214, 204, 178), (28, 26, 26), (96, 30, 36), (46, 90, 120), (180, 150, 70),
+            (70, 70, 74), (150, 60, 30), (220, 220, 214), (36, 110, 90), (120, 100, 140)]
+    rows = 4; rh = H_ // rows
+    for r in range(rows):
+        x = 0
+        while x < W_:
+            w = int(rng.integers(26, 70)); h = int(rh * rng.uniform(0.7, 0.98)); c = cols[int(rng.integers(len(cols)))]
+            y1 = (r + 1) * rh; y0 = y1 - h
+            d.rectangle([x, y0, x + w - 2, y1], fill=c)
+            g = (200, 170, 90) if rng.random() < 0.6 else (236, 232, 220)
+            for k in range(int(rng.integers(1, 4))):                                   # bands and a title block
+                yb = y0 + int(h * rng.uniform(0.08, 0.85)); d.rectangle([x + 3, yb, x + w - 5, yb + int(rng.integers(3, 8))], fill=g)
+            ty = y0 + int(h * 0.3); d.rectangle([x + w // 2 - 3, ty, x + w // 2 + 2, ty + int(h * 0.35)], fill=tuple(int(v * 0.85) for v in g))
+            d.line([x + w - 2, y0, x + w - 2, y1], fill=(20, 18, 16), width=2)
+            x += w
+    _save(srgb_to_lin(np.asarray(B.filter(ImageFilter.GaussianBlur(0.6)), np.float32) / 255), f'{out}/spines_color.jpg')
+    # the office door's lettering, frosted on the glass (RGBA: the alpha cuts the letters out)
+    L = Image.new('RGBA', (2048, 512), (236, 238, 236, 0)); d = ImageDraw.Draw(L)
+    d.text((1024, 190), 'GREGORY HOUSE, M.D.', fill=(236, 238, 236, 255), font=font('arialbd.ttf', 150), anchor='mm')
+    d.text((1024, 360), 'DEPARTMENT OF DIAGNOSTIC MEDICINE', fill=(236, 238, 236, 255), font=font('arial.ttf', 92), anchor='mm')
+    L.save(f'{out}/lettering.png')
+    # the ball: an equirectangular map, red and white halves meeting along a tennis ball's seam (the zero set of
+    # z - (x^2 - y^2) on the sphere), a pale seam line between
+    Wb, Hb = 1024, 512
+    u = (np.arange(Wb) + 0.5) / Wb * 2 * np.pi; v = (np.arange(Hb) + 0.5) / Hb * np.pi
+    U, V = np.meshgrid(u, v)
+    x, y, z = np.sin(V) * np.cos(U), np.sin(V) * np.sin(U), np.cos(V)
+    f = z - 0.9 * (x * x - y * y)
+    red, white, seam = lin((176, 28, 30)), lin((232, 228, 218)), lin((200, 196, 186))
+    m = np.clip(f / 0.02 + 0.5, 0, 1)[..., None]
+    I = red * m + white * (1 - m)
+    edge = np.exp(-(f / 0.018) ** 2)[..., None]
+    I = I * (1 - edge * 0.8) + seam * edge * 0.8
+    fuzz = 0.94 + 0.08 * _noise(512, 2, 3)
+    fuzz = np.asarray(Image.fromarray((fuzz * 255).astype(np.uint8)).resize((Wb, Hb)), np.float32)[..., None] / 255
+    _save(I * fuzz, f'{out}/ball_color.jpg')
+    # the whiteboard as baked (the web draws the case's notes over it live): white, a faint ghost of wiped marker
+    Wh = Image.new('RGB', (1024, 768), (238, 240, 240)); d = ImageDraw.Draw(Wh)
+    for k in range(9):
+        y0 = 120 + k * 64; d.line([90, y0, 90 + int(rng.integers(280, 720)), y0 + int(rng.integers(-6, 6))], fill=(222, 226, 228), width=10)
+    _save(srgb_to_lin(np.asarray(Wh.filter(ImageFilter.GaussianBlur(6)), np.float32) / 255), f'{out}/board_color.jpg')
+    # the framed prints on the office walls: an anatomical plate (warm paper, a red figure) and a guitar print
+    P = Image.new('RGB', (512, 640), (226, 214, 188)); d = ImageDraw.Draw(P)
+    d.ellipse([206, 60, 306, 170], outline=(150, 40, 30), width=6); d.rectangle([196, 170, 316, 420], outline=(150, 40, 30), width=6)
+    for k in range(12): d.line([210 + k * 8, 190, 200 + k * 10, 400], fill=(170, 60, 40), width=2)
+    d.line([196, 200, 120, 390], fill=(150, 40, 30), width=8); d.line([316, 200, 392, 390], fill=(150, 40, 30), width=8)
+    d.line([226, 420, 210, 600], fill=(150, 40, 30), width=8); d.line([286, 420, 302, 600], fill=(150, 40, 30), width=8)
+    _save(srgb_to_lin(np.asarray(P.filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255), f'{out}/print_anatomy.jpg')
+    # two more for the computer corner: a skeleton plate (dark ground, bone-white figure) and an old botanical chart
+    P = Image.new('RGB', (512, 640), (40, 44, 48)); d = ImageDraw.Draw(P); bone = (226, 220, 200)
+    d.ellipse([216, 50, 296, 140], outline=bone, width=7); d.line([256, 140, 256, 380], fill=bone, width=8)
+    for k in range(7): d.arc([186, 170 + k * 22, 326, 230 + k * 22], 200, 340, fill=bone, width=5)
+    d.ellipse([206, 370, 306, 430], outline=bone, width=7)
+    for sx in (-1, 1):
+        d.line([256 + sx * 40, 160, 256 + sx * 110, 330], fill=bone, width=6); d.line([256 + sx * 110, 330, 256 + sx * 130, 450], fill=bone, width=5)
+        d.line([256 + sx * 30, 420, 256 + sx * 40, 600], fill=bone, width=7)
+    _save(srgb_to_lin(np.asarray(P.filter(ImageFilter.GaussianBlur(1.0)), np.float32) / 255), f'{out}/print_skeleton.jpg')
+    P = Image.new('RGB', (512, 640), (214, 200, 160)); d = ImageDraw.Draw(P)
+    for k in range(9):
+        cx, cy = 90 + (k % 3) * 166, 110 + (k // 3) * 190
+        d.ellipse([cx - 44, cy - 54, cx + 44, cy + 54], outline=(110, 80, 50), width=4); d.line([cx, cy - 54, cx, cy + 70], fill=(70, 100, 60), width=4)
+        d.ellipse([cx - 22, cy - 26, cx + 22, cy + 26], fill=(150, 60, 50))
+    _save(srgb_to_lin(np.asarray(P.filter(ImageFilter.GaussianBlur(1.2)), np.float32) / 255), f'{out}/print_plates.jpg')
+    # four black-and-white photographs for the computer corner (old hospital buildings, a lecture theatre): in one
+    # 2 x 2 atlas, each print with its white mount
+    A = 1024; c_ = A // 2; Ph = Image.new('L', (A, A), 236); d = ImageDraw.Draw(Ph)
+    for k in range(4):
+        x0, y0 = (k % 2) * c_ + 40, (k // 2) * c_ + 40; w = c_ - 80
+        g = Image.new('L', (w, w), int(rng.integers(150, 200))); gd = ImageDraw.Draw(g)
+        for j in range(int(rng.integers(3, 6))):                                   # building masses, windows in rows
+            bx = int(rng.integers(0, w - 80)); bw = int(rng.integers(80, 220)); bh = int(rng.integers(120, 300))
+            tone = int(rng.integers(40, 120)); gd.rectangle([bx, w - bh, bx + bw, w], fill=tone)
+            for yy in range(w - bh + 14, w - 10, 26):
+                for xx in range(bx + 10, bx + bw - 10, 22): gd.rectangle([xx, yy, xx + 10, yy + 14], fill=min(255, tone + 70))
+        gd.rectangle([0, int(w * 0.86), w, w], fill=60)
+        Ph.paste(g.filter(ImageFilter.GaussianBlur(1.4)), (x0, y0))
+    _save(srgb_to_lin(np.repeat(np.asarray(Ph, np.float32)[..., None], 3, -1) / 255), f'{out}/photos_bw.jpg')
+    # the wall clock's face
+    C = Image.new('RGB', (512, 512), (240, 240, 236)); d = ImageDraw.Draw(C)
+    for k in range(12):
+        a_ = k * math.pi / 6; d.line([256 + 200 * math.sin(a_), 256 - 200 * math.cos(a_), 256 + 236 * math.sin(a_), 256 - 236 * math.cos(a_)], fill=(20, 20, 20), width=12 if k % 3 == 0 else 6)
+    _save(srgb_to_lin(np.asarray(C, np.float32) / 255), f'{out}/clock_face.jpg')
+
+
 if __name__ == '__main__':
     room = sys.argv[1]
     out = os.path.join(ROOT, 'pipeline', 'out', 'textures', room); os.makedirs(out, exist_ok=True)

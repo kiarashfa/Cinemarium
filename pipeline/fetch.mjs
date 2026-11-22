@@ -462,6 +462,48 @@ ROOMS['mr-robot'] = async () => {
     'korean_fire_extinguisher_01', 'modular_electric_cables', 'plastic_crate_01']) await polyhaven(m, '1k', 'gltf');
 };
 
+ROOMS['house-md'] = async () => {
+  // House (Business_Male_01: the jacket), Foreman (Male_Adult_12), Chase (Male_Adult_08: the shirt), Cameron
+  // (Medical_Female_02: the white coat), Cuddy (Business_Female_03: the skirt suit)
+  for (const a of ['Professions/Business_Male_01', 'Adults/Male_Adult_12', 'Adults/Male_Adult_08', 'Professions/Medical_Female_02',
+    'Professions/Business_Female_03']) await avatar(a);
+  const where = {};                                     // each clip's folder (static, xy or xyz), from the repository's tree
+  for (const e of JSON.parse(readFileSync(join(CACHE, 'rocketbox', 'tree.json'), 'utf8')).tree) {
+    const m = e.path.match(/^Assets\/Animations\/([^/]+)\/(.+)\.max\.fbx$/); if (m) where[m[2]] ??= m[1];
+  }
+  for (const c of ['m_idle_neutral_01', 'm_idle_neutral_02', 'm_idle_breathe_01', 'm_idle_waiting_01', 'm_idle_scratch_head_01',
+    'm_gestic_talk_neutral_01', 'm_gestic_talk_neutral_02', 'm_gestic_talk_cool', 'm_gestic_talk_self_assured_01', 'm_gestic_talk_excited_01',
+    'm_gestic_talk_angry_02', 'm_gestic_listen_neutral_01', 'm_gestic_shrug_01', 'm_sit_table_breathe_01', 'm_sit_table_idle_neutral_01',
+    'm_sit_table_gestic_shrug_01', 'm_sit_table_gestic_thoughtful', 'm_sit_chair_breathe_01', 'm_sit_chair_idle_relaxed_01',
+    'f_idle_neutral_01', 'f_idle_neutral_02', 'f_idle_waiting_01', 'f_idle_angry_01', 'f_idle_angry_02', 'f_gestic_talk_angry_01',
+    'f_gestic_talk_angry_02', 'f_gestic_listen_angry_01', 'f_gestic_talk_neutral_01', 'f_gestic_talk_self-assured_01', 'f_sit_table_breathe_01',
+    'f_sit_table_idle_neutral_01', 'f_sit_table_gestic_thoughtful', 'f_sit_table_gestic_shrug_01', 'f_sit_chair_breathe_01',
+    'm_walk_slow_01', 'm_walk_neutral_01', 'f_walk_neutral_01', 'f_walk_slow_01', 'm_turn_left_90', 'm_turn_right_90', 'm_turn_left_180',
+    'm_turn_right_180', 'f_turn_left_90', 'f_turn_right_90', 'f_turn_left_180', 'f_turn_right_180', 'm_sit_down_chair_01',
+    'm_sit_stand_up_chair_01']) await clip(where[c], c);
+  // the suite: sapele panelling, sage paint, charcoal carpet, the corridor's tiles; the people's cloth
+  for (const t of ['sapele_veneer', 'painted_plaster_wall', 'large_floor_tiles_02', 'brushed_concrete', 'denim_fabric_04', 'poly_wool_herringbone',
+    'stretch_poplin', 'cotton_jersey', 'knitted_fleece', 'wool_boucle', 'leather_white', 'brown_leather']) await polyhaven(t, '2k', 'tex');
+  await ambientcg('Carpet013');
+  for (const m of ['mid_century_lounge_chair', 'metal_trash_can', 'classic_laptop', 'clipboard', 'binder_notebook', 'office_notepads', 'potted_plant_01', 'potted_plant_04',
+    'desk_lamp_arm_01', 'book_encyclopedia_set_01', 'stationery_supplies']) await polyhaven(m, '1k', 'gltf');
+  // Sketchfab (CC BY, downloaded with the account's key): the Navy chairs, the Eames lounge, the x-ray viewer, the coffee maker
+  sketchfab('navy_chair_oyez.glb', 'https://sketchfab.com/3d-models/navy-chair-emeco-1006-cc17b6d209ff408e8459442660747293 (by oyez)', 'CC BY 4.0');
+  sketchfab('eames_lounge_offshoreclipping.glb', 'https://sketchfab.com/3d-models/3d-eames-lounge-chair-ottoman-364a26b67bc145e49bffa117c41b330d (by offshoreclipping)', 'CC BY 4.0');
+  sketchfab('xray_viewer_re1monsen.glb', 'https://sketchfab.com/3d-models/medical-x-ray-image-viewer-200-uploads-1caaa90f0e6b48d08109e517ddd8aab0 (by re1monsen)', 'CC BY 4.0');
+  sketchfab('coffee_maker_ryan_nein.glb', 'https://sketchfab.com/3d-models/coffee-maker-383923d4412f4b66937d9c1779a9a0a2 (by Ryan_Nein)', 'CC BY 4.0');
+  for (const [f, url, by] of [
+    ['mesh_chair_guillaumecrz.glb', 'ergonomic-mesh-office-chair-cd5ef0305d8545dd8cd934ebb99cf7d5', 'guillaumecrz'],
+    ['wassily_renderedbyzhai.glb', 'wassily-chair-6e4123c255654de993fab5576ef5084f', 'renderedbyzhai'],
+    ['bamboo_palm_plantcatalog.glb', 'realistic-hd-bamboo-palm-2930-d0a6acb1b4e047a4a0f4dd579125fff0', 'PlantCatalog'],
+    ['drum_lamp_alpaca.glb', 'drum-shade-floor-lamp-1aa6739d774348efa691340e3a12b870', 'alpaca.'],
+    ['range_hood_govindu94.glb', 'range-hood-kitchen-hood-e846cb48e88446808af55976ff76b1da', 'govindu94'],
+    ['microwave_mariasavels.glb', 'microwave-xyz-school-homework-6e4cc39012504c99b7841314f2218e0e', 'mariaSavels'],
+    ['coat_rack_whostea.glb', 'coat-rack-72e821fc75d9473183a63d548959693b', 'Whostea'],
+    ['office_phone_maxdragon.glb', 'office-phone-4176a01b6d0b4d13ad165c0df278a6b5', 'maxdragon'],
+  ]) sketchfab(f, `https://sketchfab.com/3d-models/${url} (by ${by})`, 'CC BY 4.0');
+};
+
 const room = process.argv[2];
 if (!ROOMS[room]) { console.error('usage: node pipeline/fetch.mjs <' + Object.keys(ROOMS).join('|') + '>'); process.exit(1); }
 await ROOMS[room]();
