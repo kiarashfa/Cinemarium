@@ -1,30 +1,18 @@
 /**
- * Cinemarium's brand assets: what `build.mjs` draws. Everything site-specific lives here; the layout it is poured
- * into is `build.mjs`.
+ * Cinemarium's app icons: what `icons.mjs` draws. Everything site-specific lives here; the layout it is poured
+ * into is `icons.mjs`.
  *
- * Colours are the tokens of `src/styles/tokens.css`, the translucent ones flattened onto the ground, copied as hex
- * because the card is rendered outside the browser. Re-run `npm run brand` after changing any of them.
+ * The ground colour is the background token of `src/styles/tokens.css`, copied as hex because the icons are
+ * rendered outside the browser. Re-run `npm run brand:icons` after changing it.
  */
 const fontsource = (pkg, file) => `node_modules/@fontsource/${pkg}/files/${file}`;
 
 export default {
   name: 'Cinemarium',
-  url: 'kiarashfa.github.io/Cinemarium',
-  tagline: 'A circular video club of favourite series and films, each one a small living room under glass.',
-
-  wordmark: [
-    { text: 'Cinem', weight: 400 },
-    { text: 'arium', family: 'Cormorant Garamond', weight: 300, italic: true },
-  ],
 
   cardTheme: 'dark',
   colors: {
     background: '#070707',
-    ink: '#efe8dc',
-    inkSoft: '#bcb6ad',
-    muted: '#89857e',
-    line: '#2c2b29',
-    accent: '#d2ae6c',
   },
 
   fonts: {

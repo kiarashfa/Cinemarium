@@ -12,7 +12,8 @@
     "fit": "node tools/fit-check.mjs",
     "meta": "node tools/meta.mjs",
     "shot": "node tools/shots/shot.mjs",
-    "brand": "node tools/brand/build.mjs"
+    "brand": "node scripts/brand/brand.ts",
+    "brand:icons": "node scripts/brand/icons.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",

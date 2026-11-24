@@ -231,7 +231,9 @@ Licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They furnish
 
 - [Bodoni Moda](https://github.com/indestructible-type/Bodoni), [Cormorant Garamond](https://github.com/CatharsisFonts/Cormorant)
   and [Manrope](https://github.com/sharanda/manrope), self-hosted through [Fontsource](https://fontsource.org): each
-  under the [SIL Open Font License 1.1](https://openfontlicense.org).
+  under the [SIL Open Font License 1.1](https://openfontlicense.org). Subsets of the three are also bundled in
+  `scripts/brand/fonts/` (licence texts in `FONT-LICENSES.txt`) for the script that draws the social image; they are not
+  served by the site.
 - The PayPal and Buy Me a Coffee marks on the About panel come from [Simple Icons](https://simpleicons.org) (CC0); the
   brands are their owners' trademarks.
 
@@ -243,6 +245,7 @@ Licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). They furnish
 
 ## Libraries
 
-[three.js](https://threejs.org) (MIT) and [Astro](https://astro.build) (MIT); the link-preview card and icons are drawn
-with [Satori](https://github.com/vercel/satori) (MPL 2.0) and [resvg](https://github.com/linebender/resvg) (MPL 2.0). Rooms are assembled and lit in
+[three.js](https://threejs.org) (MIT) and [Astro](https://astro.build) (MIT); the app icons are drawn
+with [Satori](https://github.com/vercel/satori) (MPL 2.0) and [resvg](https://github.com/linebender/resvg) (MPL 2.0), and the
+social image is rendered with Chrome through [Playwright](https://playwright.dev) (Apache 2.0). Rooms are assembled and lit in
 [Blender](https://www.blender.org) (GPL; the files it outputs are not covered by its licence).
