@@ -8,12 +8,14 @@
     "dev": "astro dev --host 127.0.0.1 --port 4321",
     "build": "astro build",
     "preview": "astro preview --host 127.0.0.1 --port 4321",
-    "check": "astro check",
+    "check": "astro check && npm run format:check",
     "fit": "node tools/fit-check.mjs",
     "meta": "node tools/meta.mjs",
     "shot": "node tools/shots/shot.mjs",
     "brand": "node scripts/brand/brand.ts",
-    "brand:icons": "node scripts/brand/icons.mjs"
+    "brand:icons": "node scripts/brand/icons.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.4",
@@ -30,6 +32,8 @@
     "@resvg/resvg-js": "^2.6.2",
     "@types/three": "^0.186.0",
     "playwright-core": "^1.64.1",
+    "prettier": "3.9.10",
+    "prettier-plugin-astro": "1.1.2",
     "satori": "^0.33.5",
     "typescript": "^6.0.3"
   }

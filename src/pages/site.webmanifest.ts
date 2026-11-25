@@ -7,7 +7,8 @@ export const GET: APIRoute = () => {
   const manifest = {
     name: SITE,
     short_name: SITE,
-    description: 'A circular video club of favourite series and films, each one a small living room under glass.',
+    description:
+      'A circular video club of favourite series and films, each one a small living room under glass.',
     start_url: base,
     scope: base,
     display: 'standalone',
@@ -18,5 +19,7 @@ export const GET: APIRoute = () => {
       { src: `${base}icon-512.png`, sizes: '512x512', type: 'image/png' },
     ],
   };
-  return new Response(JSON.stringify(manifest, null, 2), { headers: { 'Content-Type': 'application/manifest+json; charset=utf-8' } });
+  return new Response(JSON.stringify(manifest, null, 2), {
+    headers: { 'Content-Type': 'application/manifest+json; charset=utf-8' },
+  });
 };

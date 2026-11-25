@@ -21,7 +21,12 @@ export default {
   bodyFont: 'Manrope',
   fonts: [
     { family: 'Bodoni', file: 'scripts/brand/fonts/bodoni-moda-400-normal.woff', weight: 400 },
-    { family: 'Cormorant', file: 'scripts/brand/fonts/cormorant-garamond-300-italic.woff', weight: 300, style: 'italic' },
+    {
+      family: 'Cormorant',
+      file: 'scripts/brand/fonts/cormorant-garamond-300-italic.woff',
+      weight: 300,
+      style: 'italic',
+    },
     { family: 'Manrope', file: 'scripts/brand/fonts/manrope-500-normal.woff', weight: 500 },
   ],
   output: 'public/og-image.jpg',

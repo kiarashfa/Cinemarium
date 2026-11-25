@@ -4,8 +4,9 @@ import Club from '../layouts/Club.astro';
 import { CLUB } from '../data/titles';
 
 export function getStaticPaths() {
-  return CLUB.map(t => ({ params: { slug: t.slug } }));
+  return CLUB.map((t) => ({ params: { slug: t.slug } }));
 }
 const { slug } = Astro.params as { slug: string };
 ---
+
 <Club route={{ view: 'case', slug }} />

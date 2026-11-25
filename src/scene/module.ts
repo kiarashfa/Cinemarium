@@ -38,26 +38,42 @@ const _box = new THREE.Box3();
  * Skinned people are measured in their current pose.
  */
 export function measureRoom(group: THREE.Object3D): FitReport {
-  const keep = { p: group.position.clone(), q: group.quaternion.clone(), s: group.scale.clone(), parent: group.parent };
+  const keep = {
+    p: group.position.clone(),
+    q: group.quaternion.clone(),
+    s: group.scale.clone(),
+    parent: group.parent,
+  };
   group.removeFromParent();
-  group.position.set(0, 0, 0); group.quaternion.identity(); group.scale.setScalar(1);
+  group.position.set(0, 0, 0);
+  group.quaternion.identity();
+  group.scale.setScalar(1);
   group.updateMatrixWorld(true);
   _box.makeEmpty();
-  group.traverse(o => {
+  group.traverse((o) => {
     if (o.userData.ignoreFit) return;
     const m = o as THREE.Mesh;
     if (m.isMesh && m.visible) _box.expandByObject(m, false);
   });
-  group.position.copy(keep.p); group.quaternion.copy(keep.q); group.scale.copy(keep.s);
+  group.position.copy(keep.p);
+  group.quaternion.copy(keep.q);
+  group.scale.copy(keep.s);
   keep.parent?.add(group);
 
-  const tol = 0.005, problems: string[] = [];
+  const tol = 0.005,
+    problems: string[] = [];
   if (_box.isEmpty()) return { ok: true, size: [0, 0, 0], problems };
   const { min, max } = _box;
-  if (min.x < -MODULE.W / 2 - tol || max.x > MODULE.W / 2 + tol) problems.push(`width ${(max.x - min.x).toFixed(2)} m exceeds ${MODULE.W} m`);
-  if (min.z < -MODULE.D / 2 - tol || max.z > MODULE.D / 2 + tol) problems.push(`depth ${(max.z - min.z).toFixed(2)} m exceeds ${MODULE.D} m`);
-  if (max.y > MODULE.H + tol) problems.push(`height ${max.y.toFixed(2)} m exceeds ${MODULE.H} m: the glass would be shorter than the room`);
-  if (min.y < -0.05 - tol) problems.push(`something hangs ${(-min.y).toFixed(2)} m below the floor`);
+  if (min.x < -MODULE.W / 2 - tol || max.x > MODULE.W / 2 + tol)
+    problems.push(`width ${(max.x - min.x).toFixed(2)} m exceeds ${MODULE.W} m`);
+  if (min.z < -MODULE.D / 2 - tol || max.z > MODULE.D / 2 + tol)
+    problems.push(`depth ${(max.z - min.z).toFixed(2)} m exceeds ${MODULE.D} m`);
+  if (max.y > MODULE.H + tol)
+    problems.push(
+      `height ${max.y.toFixed(2)} m exceeds ${MODULE.H} m: the glass would be shorter than the room`,
+    );
+  if (min.y < -0.05 - tol)
+    problems.push(`something hangs ${(-min.y).toFixed(2)} m below the floor`);
   return { ok: problems.length === 0, size: [max.x - min.x, max.z - min.z, max.y], problems };
 }
 
@@ -72,13 +88,22 @@ export function shrink(group: THREE.Object3D) {
 // so a room shrunk by s brings every lamp s times closer and s^2 times brighter. Undo that, and shrink
 // what does not follow the parent's scale (area-light size, shadow cameras).
 export function rescaleLights(root: THREE.Object3D, s: number) {
-  root.traverse(o => {
+  root.traverse((o) => {
     const l = o as THREE.PointLight & THREE.SpotLight;
     if (l.isPointLight || l.isSpotLight) {
-      l.intensity *= s * s; l.distance *= s;
-      if (l.shadow) { const c = l.shadow.camera as THREE.PerspectiveCamera; c.near *= s; c.far *= s; l.shadow.normalBias *= s; }
+      l.intensity *= s * s;
+      l.distance *= s;
+      if (l.shadow) {
+        const c = l.shadow.camera as THREE.PerspectiveCamera;
+        c.near *= s;
+        c.far *= s;
+        l.shadow.normalBias *= s;
+      }
     }
     const a = o as THREE.RectAreaLight;
-    if (a.isRectAreaLight) { a.width *= s; a.height *= s; }
+    if (a.isRectAreaLight) {
+      a.width *= s;
+      a.height *= s;
+    }
   });
 }

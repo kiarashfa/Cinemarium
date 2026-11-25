@@ -13,24 +13,52 @@ const BASE = process.env.BASE || 'http://127.0.0.1:4321';
 const exe = process.env.CHROME || 'C:/Program Files/Google/Chrome/Application/chrome.exe';
 mkdirSync('shots', { recursive: true });
 const browser = await chromium.launch({
-  executablePath: exe, headless: true,
-  args: ['--enable-gpu', '--use-angle=d3d11', '--enable-unsafe-webgpu', process.env.GPU === 'low' ? '--force_low_power_gpu' : '--force_high_performance_gpu', '--ignore-gpu-blocklist', '--enable-features=Vulkan'],
+  executablePath: exe,
+  headless: true,
+  args: [
+    '--enable-gpu',
+    '--use-angle=d3d11',
+    '--enable-unsafe-webgpu',
+    process.env.GPU === 'low' ? '--force_low_power_gpu' : '--force_high_performance_gpu',
+    '--ignore-gpu-blocklist',
+    '--enable-features=Vulkan',
+  ],
 });
 const sizes = { d: [1440, 900, +(process.env.DPR || 1)], m: [390, 844, 3] };
 for (const tag of mode === 'both' ? ['d', 'm'] : [mode]) {
   const [w, h, dpr] = sizes[tag];
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: dpr, isMobile: tag === 'm', hasTouch: tag === 'm', reducedMotion: process.env.STILL ? 'reduce' : 'no-preference' });
-  const page = await ctx.newPage(), log = [];
-  page.on('console', m => { if (['error', 'warning'].includes(m.type()) && !/powerPreference/.test(m.text())) log.push(`${m.type()}: ${m.text().slice(0, 300)}`); });
-  page.on('pageerror', e => log.push('pageerror: ' + e.message));
-  page.on('requestfailed', r => log.push('reqfail: ' + r.url().slice(0, 120) + ' ' + r.failure()?.errorText));
+  const ctx = await browser.newContext({
+    viewport: { width: w, height: h },
+    deviceScaleFactor: dpr,
+    isMobile: tag === 'm',
+    hasTouch: tag === 'm',
+    reducedMotion: process.env.STILL ? 'reduce' : 'no-preference',
+  });
+  const page = await ctx.newPage(),
+    log = [];
+  page.on('console', (m) => {
+    if (['error', 'warning'].includes(m.type()) && !/powerPreference/.test(m.text()))
+      log.push(`${m.type()}: ${m.text().slice(0, 300)}`);
+  });
+  page.on('pageerror', (e) => log.push('pageerror: ' + e.message));
+  page.on('requestfailed', (r) =>
+    log.push('reqfail: ' + r.url().slice(0, 120) + ' ' + r.failure()?.errorText),
+  );
   const t0 = Date.now();
   await page.goto(BASE + rel, { waitUntil: 'load', timeout: 120000 });
-  await page.waitForFunction(n => window.__ready && window.__frames >= n, +frames, { timeout: 240000 }).catch(() => log.push('timeout waiting for frames'));
+  await page
+    .waitForFunction((n) => window.__ready && window.__frames >= n, +frames, { timeout: 240000 })
+    .catch(() => log.push('timeout waiting for frames'));
   if (process.env.WAIT) await page.waitForTimeout(+process.env.WAIT * 1000);
-  const info = await page.evaluate(() => ({ frames: window.__frames, backend: window.__backend, q: window.__quality }));
+  const info = await page.evaluate(() => ({
+    frames: window.__frames,
+    backend: window.__backend,
+    q: window.__quality,
+  }));
   await page.screenshot({ path: `shots/${name}-${tag}.png` });
-  console.log(`${tag} ${w}x${h} backend=${info.backend} frames=${info.frames} ${((Date.now() - t0) / 1000).toFixed(1)}s quality=${JSON.stringify(info.q)}`);
+  console.log(
+    `${tag} ${w}x${h} backend=${info.backend} frames=${info.frames} ${((Date.now() - t0) / 1000).toFixed(1)}s quality=${JSON.stringify(info.q)}`,
+  );
   for (const l of log.slice(0, 15)) console.log('  ' + l);
   await ctx.close();
 }

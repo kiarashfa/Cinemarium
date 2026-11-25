@@ -20,11 +20,19 @@ export default {
       family: 'Bodoni Moda',
       weight: 400,
       tracking: -1,
-      files: [{ path: fontsource('bodoni-moda', 'bodoni-moda-latin-400-normal.woff'), weight: 400 }],
+      files: [
+        { path: fontsource('bodoni-moda', 'bodoni-moda-latin-400-normal.woff'), weight: 400 },
+      ],
     },
     italic: {
       family: 'Cormorant Garamond',
-      files: [{ path: fontsource('cormorant-garamond', 'cormorant-garamond-latin-300-italic.woff'), weight: 300, style: 'italic' }],
+      files: [
+        {
+          path: fontsource('cormorant-garamond', 'cormorant-garamond-latin-300-italic.woff'),
+          weight: 300,
+          style: 'italic',
+        },
+      ],
     },
     body: {
       family: 'Manrope',

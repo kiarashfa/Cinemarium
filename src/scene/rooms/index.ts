@@ -8,31 +8,33 @@ import type { Room, RoomLoader } from './types';
 import type { Screen } from './baked';
 
 /** A room baked in Blender (public/rooms/<id>/), with what it draws live (a terminal's screen) loaded alongside. */
-const baked = (id: string, screen?: () => Promise<Screen>): RoomLoader => async () => {
-  const [{ bakedRoom }, s] = await Promise.all([import('./baked'), screen?.()]);
-  return bakedRoom(id, s);
-};
+const baked =
+  (id: string, screen?: () => Promise<Screen>): RoomLoader =>
+  async () => {
+    const [{ bakedRoom }, s] = await Promise.all([import('./baked'), screen?.()]);
+    return bakedRoom(id, s);
+  };
 
 /** Every built room, by id (a title names its room in src/data/titles.ts). */
 export const ROOMS: Record<string, RoomLoader> = {
-  'severance': baked('severance', () => import('./mdr-screen').then(m => m.mdrScreen)),
+  severance: baked('severance', () => import('./mdr-screen').then((m) => m.mdrScreen)),
   'the-matrix': baked('the-matrix'),
-  'lost': baked('lost', () => import('./swan-screen').then(m => m.swanScreen)),
-  'seinfeld': baked('seinfeld'),
+  lost: baked('lost', () => import('./swan-screen').then((m) => m.swanScreen)),
+  seinfeld: baked('seinfeld'),
   'the-sopranos': baked('the-sopranos'),
   'breaking-bad': baked('breaking-bad'),
   'the-godfather': baked('the-godfather'),
   'game-of-thrones': baked('game-of-thrones'),
-  'succession': baked('succession'),
+  succession: baked('succession'),
   'the-big-lebowski': baked('the-big-lebowski'),
-  'interstellar': baked('interstellar'),
+  interstellar: baked('interstellar'),
   'pulp-fiction': baked('pulp-fiction'),
   'the-green-mile': baked('the-green-mile'),
   'rear-window': baked('rear-window'),
-  'uncut-gems': baked('uncut-gems', () => import('./gems-screen').then(m => m.gemsScreen)),
+  'uncut-gems': baked('uncut-gems', () => import('./gems-screen').then((m) => m.gemsScreen)),
   'twin-peaks': baked('twin-peaks'),
-  'mr-robot': baked('mr-robot', () => import('./robot-screen').then(m => m.robotScreen)),
-  'house-md': baked('house-md', () => import('./house-screen').then(m => m.houseScreen)),
+  'mr-robot': baked('mr-robot', () => import('./robot-screen').then((m) => m.robotScreen)),
+  'house-md': baked('house-md', () => import('./house-screen').then((m) => m.houseScreen)),
 };
 
 const cache = new Map<string, Promise<Room>>();
@@ -41,13 +43,17 @@ export function loadRoom(id: string): Promise<Room> {
   if (!cache.has(id)) {
     const loader = ROOMS[id];
     if (!loader) return Promise.reject(new Error(`No room "${id}"`));
-    cache.set(id, loader().then(room => {
-      const fit = measureRoom(room.group);
-      if (!fit.ok) throw new Error(`Room "${id}" does not fit the module: ${fit.problems.join('; ')}`);
-      room.group.userData.fit = fit;
-      shrink(room.group);
-      return room;
-    }));
+    cache.set(
+      id,
+      loader().then((room) => {
+        const fit = measureRoom(room.group);
+        if (!fit.ok)
+          throw new Error(`Room "${id}" does not fit the module: ${fit.problems.join('; ')}`);
+        room.group.userData.fit = fit;
+        shrink(room.group);
+        return room;
+      }),
+    );
   }
   return cache.get(id)!;
 }
@@ -57,18 +63,23 @@ export function release(keep: string[]) {
   for (const [id, p] of cache) {
     if (keep.includes(id)) continue;
     cache.delete(id);
-    p.then(room => {
-      room.group.removeFromParent();
-      room.group.traverse(o => {
-        const m = o as THREE.Mesh; if (!m.isMesh) return;
-        m.geometry.dispose();
-        for (const mat of ([] as THREE.Material[]).concat(m.material)) {
-          for (const v of Object.values(mat)) if ((v as THREE.Texture)?.isTexture) (v as THREE.Texture).dispose();
-          mat.dispose();
-        }
-      });
-      room.dispose?.();
-    }, () => {});
+    p.then(
+      (room) => {
+        room.group.removeFromParent();
+        room.group.traverse((o) => {
+          const m = o as THREE.Mesh;
+          if (!m.isMesh) return;
+          m.geometry.dispose();
+          for (const mat of ([] as THREE.Material[]).concat(m.material)) {
+            for (const v of Object.values(mat))
+              if ((v as THREE.Texture)?.isTexture) (v as THREE.Texture).dispose();
+            mat.dispose();
+          }
+        });
+        room.dispose?.();
+      },
+      () => {},
+    );
   }
 }
 

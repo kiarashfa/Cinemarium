@@ -7,211 +7,823 @@ import { COPYRIGHT, SOURCE, SUPPORT } from '../data/site';
 import Head from './Head.astro';
 import PayPal from '../assets/paypal.svg';
 import Coffee from '../assets/buy-me-a-coffee.svg';
-interface Props { route: Route }
+interface Props {
+  route: Route;
+}
 const { route } = Astro.props;
 const { title, description } = head(route);
 const base = import.meta.env.BASE_URL;
 const t = route.view === 'case' ? titleOf(route.slug) : undefined;
-const first = sorted('series').find(x => x.room) ?? sorted('series')[0] ?? CLUB[0];
+const first = sorted('series').find((x) => x.room) ?? sorted('series')[0] ?? CLUB[0];
 const list = sorted('series');
 const also = honourable('series');
 ---
+
 <!doctype html>
 <html lang="en">
-<head>
-  <Head title={title} description={description} />
-</head>
-<body data-view={route.view}>
-  <div class="loading" id="loading">Opening the club…</div>
-  <canvas id="gl" aria-label={description}></canvas>
-  <div class="scrim"></div>
-  <div class="scrim deep" data-for="board about"></div>
-  <header>
-    <a class="mk" href={base}>Cinem<i>arium</i></a>
-    <nav aria-label="The club">
-      <a href={path({ view: 'board' })} data-nav="board">The Board</a>
-      <a href={path({ view: 'about' })} data-nav="about">About</a>
-      <button class="snd" id="snd" aria-pressed="false" title="Room tone">Sound off</button>
-    </nav>
-  </header>
-
-  <section class="panel" data-for="home" aria-label="Welcome">
-    <div class="k">Ten series · ten films</div>
-    <h1 class="brand">Cinem<i>arium</i></h1>
-    <p class="sc">A small video club of favourite stories, each one a living room under glass.</p>
-    <div class="switch" role="group" aria-label="Which list"><button data-kind="series" aria-pressed="true">Series</button><button data-kind="film" aria-pressed="false">Films</button></div>
-    <div class="go">
-      <a id="enter" href={path({ view: 'case', slug: first.slug })}>Step up to the case</a>
-      <a id="to-board" href={path({ view: 'board' })}>See the board</a>
+  <head>
+    <Head title={title} description={description} />
+  </head>
+  <body data-view={route.view}>
+    <div class="loading" id="loading">
+      Opening the club…
     </div>
-  </section>
+    <canvas id="gl" aria-label={description}></canvas>
+    <div class="scrim"></div>
+    <div class="scrim deep" data-for="board about"></div>
+    <header>
+      <a class="mk" href={base}>
+        Cinem<i>arium</i>
+      </a>
+      <nav aria-label="The club">
+        <a href={path({ view: 'board' })} data-nav="board">
+          The Board
+        </a>
+        <a href={path({ view: 'about' })} data-nav="about">
+          About
+        </a>
+        <button class="snd" id="snd" aria-pressed="false" title="Room tone">
+          Sound off
+        </button>
+      </nav>
+    </header>
 
-  <section class="cap fade" id="cap" data-for="case" aria-live="polite">
-    <div class="k" id="k">{t ? KIND_NAME[t.kind] : ''}</div>
-    <h1 id="nm">{t ? label(t) : ''}</h1>
-    <div class="sc" id="sc">{t && subtitle(t)}</div>
-    <div class="rt" id="rt"></div>
-  </section>
-  <div class="deck" data-for="case">
-    <div class="row">
-      <div class="switch" role="group" aria-label="Which list"><button data-kind="series" aria-pressed="true">Series</button><button data-kind="film" aria-pressed="false">Films</button></div>
-      <div class="order" role="group" aria-label="Order"><span>Order</span><button data-sort="rank" aria-pressed="true">Mine</button><button data-sort="year" aria-pressed="false">Year</button><button data-sort="imdb" aria-pressed="false">IMDb</button></div>
+    <section class="panel" data-for="home" aria-label="Welcome">
+      <div class="k">Ten series · ten films</div>
+      <h1 class="brand">
+        Cinem<i>arium</i>
+      </h1>
+      <p class="sc">A small video club of favourite stories, each one a living room under glass.</p>
+      <div class="switch" role="group" aria-label="Which list">
+        <button data-kind="series" aria-pressed="true">
+          Series
+        </button>
+        <button data-kind="film" aria-pressed="false">
+          Films
+        </button>
+      </div>
+      <div class="go">
+        <a id="enter" href={path({ view: 'case', slug: first.slug })}>
+          Step up to the case
+        </a>
+        <a id="to-board" href={path({ view: 'board' })}>
+          See the board
+        </a>
+      </div>
+    </section>
+
+    <section class="cap fade" id="cap" data-for="case" aria-live="polite">
+      <div class="k" id="k">
+        {t ? KIND_NAME[t.kind] : ''}
+      </div>
+      <h1 id="nm">{t ? label(t) : ''}</h1>
+      <div class="sc" id="sc">
+        {t && subtitle(t)}
+      </div>
+      <div class="rt" id="rt"></div>
+    </section>
+    <div class="deck" data-for="case">
+      <div class="row">
+        <div class="switch" role="group" aria-label="Which list">
+          <button data-kind="series" aria-pressed="true">
+            Series
+          </button>
+          <button data-kind="film" aria-pressed="false">
+            Films
+          </button>
+        </div>
+        <div class="order" role="group" aria-label="Order">
+          <span>Order</span>
+          <button data-sort="rank" aria-pressed="true">
+            Mine
+          </button>
+          <button data-sort="year" aria-pressed="false">
+            Year
+          </button>
+          <button data-sort="imdb" aria-pressed="false">
+            IMDb
+          </button>
+        </div>
+      </div>
+      <div class="row">
+        <button class="step" id="prev" aria-label="Previous title">
+          ‹
+        </button>
+        <div class="pills" id="pills" aria-label="Titles"></div>
+        <button class="step" id="next" aria-label="Next title">
+          ›
+        </button>
+      </div>
     </div>
-    <div class="row">
-      <button class="step" id="prev" aria-label="Previous title">‹</button>
-      <div class="pills" id="pills" aria-label="Titles"></div>
-      <button class="step" id="next" aria-label="Next title">›</button>
-    </div>
-  </div>
-  <button class="zoom" id="zoom" data-for="case">Look closer</button>
+    <button class="zoom" id="zoom" data-for="case">
+      Look closer
+    </button>
 
-  <section class="panel" data-for="board" aria-label="The board">
-    <div class="k">The Board</div>
-    <h1 id="bk">Series</h1>
-    <p class="sc">The board is still being built; for now, the list.</p>
-    <div class="row">
-      <div class="switch" role="group" aria-label="Which list"><button data-kind="series" aria-pressed="true">Series</button><button data-kind="film" aria-pressed="false">Films</button></div>
-      <div class="order" role="group" aria-label="Order"><span>Order</span><button data-sort="rank" aria-pressed="true">Mine</button><button data-sort="year" aria-pressed="false">Year</button><button data-sort="imdb" aria-pressed="false">IMDb</button></div>
-    </div>
-    <div class="lists" id="lists">
-      <ol class="list" id="list" aria-label="The ten">
-        {Array.from({ length: TOP }, (_, i) => list[i]).map((x, i) => x
-          ? <li class={x.room ? undefined : 'unbuilt'}><span class="n">{String(i + 1).padStart(2, '0')}</span><a href={path({ view: 'case', slug: x.slug })}>{x.title} <em>{x.year}</em></a></li>
-          : <li class="empty"><span class="n">{String(i + 1).padStart(2, '0')}</span><span>To come</span></li>)}
-      </ol>
-      <h2 class="k sub">Honourable mentions</h2>
-      <ol class="list honour" id="also" aria-label="Honourable mentions">
-        {also.map((x, i) => <li><span class="n">{String(i + 1).padStart(2, '0')}</span><span class="t">{x.title} <em>{x.year}</em></span></li>)}
-      </ol>
-    </div>
-  </section>
+    <section class="panel" data-for="board" aria-label="The board">
+      <div class="k">The Board</div>
+      <h1 id="bk">Series</h1>
+      <p class="sc">The board is still being built; for now, the list.</p>
+      <div class="row">
+        <div class="switch" role="group" aria-label="Which list">
+          <button data-kind="series" aria-pressed="true">
+            Series
+          </button>
+          <button data-kind="film" aria-pressed="false">
+            Films
+          </button>
+        </div>
+        <div class="order" role="group" aria-label="Order">
+          <span>Order</span>
+          <button data-sort="rank" aria-pressed="true">
+            Mine
+          </button>
+          <button data-sort="year" aria-pressed="false">
+            Year
+          </button>
+          <button data-sort="imdb" aria-pressed="false">
+            IMDb
+          </button>
+        </div>
+      </div>
+      <div class="lists" id="lists">
+        <ol class="list" id="list" aria-label="The ten">
+          {Array.from({ length: TOP }, (_, i) => list[i]).map((x, i) =>
+            x ? (
+              <li class={x.room ? undefined : 'unbuilt'}>
+                <span class="n">{String(i + 1).padStart(2, '0')}</span>
+                <a href={path({ view: 'case', slug: x.slug })}>
+                  {x.title} <em>{x.year}</em>
+                </a>
+              </li>
+            ) : (
+              <li class="empty">
+                <span class="n">{String(i + 1).padStart(2, '0')}</span>
+                <span>To come</span>
+              </li>
+            ),
+          )}
+        </ol>
+        <h2 class="k sub">Honourable mentions</h2>
+        <ol class="list honour" id="also" aria-label="Honourable mentions">
+          {also.map((x, i) => (
+            <li>
+              <span class="n">{String(i + 1).padStart(2, '0')}</span>
+              <span class="t">
+                {x.title} <em>{x.year}</em>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
 
-  <section class="panel about" data-for="about" aria-label="About">
-    <div class="k">About</div>
-    <h1 class="brand">Cinem<i>arium</i></h1>
-    <p>A small museum of favourite series and films. Each title becomes a real room from one early, iconic scene, built to scale and kept under glass, with its people still going about their day.</p>
-    <p>Ten series and ten films from a personal list, each with ten honourable mentions beside it. The first rooms are open; the rest are being built.</p>
-    <p>Cinemarium is free, without ads, and no signup. If a room made you smile, you can help build the next one.</p>
-    <div class="give">
-      <a href={SUPPORT.paypal} target="_blank" rel="noopener"><PayPal /><span>Donate · PayPal</span></a>
-      <a href={SUPPORT.coffee} target="_blank" rel="noopener"><Coffee /><span>Buy Me a Coffee</span></a>
-    </div>
-    <p class="fine">Ratings from <a href="https://www.imdb.com" rel="noopener">IMDb</a> via the <a href="https://www.omdbapi.com" rel="noopener">OMDb API</a>, title details from <a href="https://www.themoviedb.org" rel="noopener">TMDB</a>. This product uses the TMDB API but is not endorsed or certified by TMDB. People built on the Microsoft Rocketbox library (MIT); textures and props from Poly Haven and ambientCG (CC0).</p>
-    <p class="fine">A personal, non-commercial fan project, not affiliated with any studio, network or rights holder. Titles, characters and the scenes they recall belong to their owners. Visits are counted with Google Analytics.</p>
-    <div class="go">
-      <a href={base}>Back into the club</a>
-      <a href={SOURCE} rel="noopener">The source</a>
-    </div>
-    <p class="fine copy">{COPYRIGHT}</p>
-  </section>
+    <section class="panel about" data-for="about" aria-label="About">
+      <div class="k">About</div>
+      <h1 class="brand">
+        Cinem<i>arium</i>
+      </h1>
+      <p>
+        A small museum of favourite series and films. Each title becomes a real room from one early,
+        iconic scene, built to scale and kept under glass, with its people still going about their
+        day.
+      </p>
+      <p>
+        Ten series and ten films from a personal list, each with ten honourable mentions beside it.
+        The first rooms are open; the rest are being built.
+      </p>
+      <p>
+        Cinemarium is free, without ads, and no signup. If a room made you smile, you can help build
+        the next one.
+      </p>
+      <div class="give">
+        <a href={SUPPORT.paypal} target="_blank" rel="noopener">
+          <PayPal />
+          <span>Donate · PayPal</span>
+        </a>
+        <a href={SUPPORT.coffee} target="_blank" rel="noopener">
+          <Coffee />
+          <span>Buy Me a Coffee</span>
+        </a>
+      </div>
+      <p class="fine">
+        Ratings from{' '}
+        <a href="https://www.imdb.com" rel="noopener">
+          IMDb
+        </a>{' '}
+        via the{' '}
+        <a href="https://www.omdbapi.com" rel="noopener">
+          OMDb API
+        </a>
+        , title details from{' '}
+        <a href="https://www.themoviedb.org" rel="noopener">
+          TMDB
+        </a>
+        . This product uses the TMDB API but is not endorsed or certified by TMDB. People built on
+        the Microsoft Rocketbox library (MIT); textures and props from Poly Haven and ambientCG
+        (CC0).
+      </p>
+      <p class="fine">
+        A personal, non-commercial fan project, not affiliated with any studio, network or rights
+        holder. Titles, characters and the scenes they recall belong to their owners. Visits are
+        counted with Google Analytics.
+      </p>
+      <div class="go">
+        <a href={base}>Back into the club</a>
+        <a href={SOURCE} rel="noopener">
+          The source
+        </a>
+      </div>
+      <p class="fine copy">{COPYRIGHT}</p>
+    </section>
 
-  <div class="hint" id="hint" data-for="home case board"></div>
+    <div class="hint" id="hint" data-for="home case board"></div>
 
-  <script>
-    import { startClub } from '../scene/club';
-    import { roomTone } from '../scene/sound';
-    const b = document.getElementById('snd')!, tone = roomTone('office');
-    b.addEventListener('click', () => { tone.playing ? tone.stop() : tone.start(); b.textContent = tone.playing ? 'Sound on' : 'Sound off'; b.setAttribute('aria-pressed', String(tone.playing)); });
-    startClub(document.getElementById('gl') as HTMLCanvasElement).catch(err => {
-      console.error(err); const l = document.getElementById('loading')!; l.classList.add('error');
-      l.textContent = 'The club could not be lit on this device. (' + (err?.message ?? err) + ')';
-    });
-  </script>
-  <style is:global>
-    *{box-sizing:border-box}
-    html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);overflow:hidden;font-family:var(--sans)}
-    canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
-    a{color:inherit}
-    .scrim{position:fixed;inset:0;pointer-events:none !important;z-index:1;background:linear-gradient(180deg,rgba(var(--veil),.5) 0,transparent 13%),linear-gradient(90deg,rgba(var(--veil),.55) 0,rgba(var(--veil),.2) 24%,transparent 38%),linear-gradient(0deg,rgba(var(--veil),.45) 0,transparent 18%)}
-    .scrim.deep{background:linear-gradient(90deg,rgba(var(--veil),.8) 0,rgba(var(--veil),.55) 30%,transparent 52%)}
-    header{position:fixed;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:baseline;padding:calc(24px + env(safe-area-inset-top,0px)) var(--gut) 0;z-index:3;font-size:12.5px;letter-spacing:.04em}
-    .mk{font-family:var(--display);font-size:22px;color:var(--fg);text-decoration:none}
-    .mk i,.brand i{font-family:var(--italic);font-weight:300}
-    nav{display:flex;gap:26px;align-items:baseline}
-    nav a{color:var(--dim);text-decoration:none}
-    nav a[aria-current=page]{color:var(--fg)}
-    .snd{background:none;border:0;color:var(--dim);font:inherit;letter-spacing:inherit;cursor:pointer;padding:0}
-    .snd[aria-pressed=true]{color:var(--fg)}
-    a:focus-visible,button:focus-visible{outline:1px solid var(--brass);outline-offset:3px}
+    <script>
+      import { startClub } from '../scene/club';
+      import { roomTone } from '../scene/sound';
+      const b = document.getElementById('snd')!,
+        tone = roomTone('office');
+      b.addEventListener('click', () => {
+        tone.playing ? tone.stop() : tone.start();
+        b.textContent = tone.playing ? 'Sound on' : 'Sound off';
+        b.setAttribute('aria-pressed', String(tone.playing));
+      });
+      startClub(document.getElementById('gl') as HTMLCanvasElement).catch((err) => {
+        console.error(err);
+        const l = document.getElementById('loading')!;
+        l.classList.add('error');
+        l.textContent = 'The club could not be lit on this device. (' + (err?.message ?? err) + ')';
+      });
+    </script>
+    <style is:global>
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: var(--bg);
+        color: var(--fg);
+        overflow: hidden;
+        font-family: var(--sans);
+      }
+      canvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+      }
+      a {
+        color: inherit;
+      }
+      .scrim {
+        position: fixed;
+        inset: 0;
+        pointer-events: none !important;
+        z-index: 1;
+        background:
+          linear-gradient(180deg, rgba(var(--veil), 0.5) 0, transparent 13%),
+          linear-gradient(
+            90deg,
+            rgba(var(--veil), 0.55) 0,
+            rgba(var(--veil), 0.2) 24%,
+            transparent 38%
+          ),
+          linear-gradient(0deg, rgba(var(--veil), 0.45) 0, transparent 18%);
+      }
+      .scrim.deep {
+        background: linear-gradient(
+          90deg,
+          rgba(var(--veil), 0.8) 0,
+          rgba(var(--veil), 0.55) 30%,
+          transparent 52%
+        );
+      }
+      header {
+        position: fixed;
+        inset: 0 0 auto 0;
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        padding: calc(24px + env(safe-area-inset-top, 0px)) var(--gut) 0;
+        z-index: 3;
+        font-size: 12.5px;
+        letter-spacing: 0.04em;
+      }
+      .mk {
+        font-family: var(--display);
+        font-size: 22px;
+        color: var(--fg);
+        text-decoration: none;
+      }
+      .mk i,
+      .brand i {
+        font-family: var(--italic);
+        font-weight: 300;
+      }
+      nav {
+        display: flex;
+        gap: 26px;
+        align-items: baseline;
+      }
+      nav a {
+        color: var(--dim);
+        text-decoration: none;
+      }
+      nav a[aria-current='page'] {
+        color: var(--fg);
+      }
+      .snd {
+        background: none;
+        border: 0;
+        color: var(--dim);
+        font: inherit;
+        letter-spacing: inherit;
+        cursor: pointer;
+        padding: 0;
+      }
+      .snd[aria-pressed='true'] {
+        color: var(--fg);
+      }
+      a:focus-visible,
+      button:focus-visible {
+        outline: 1px solid var(--brass);
+        outline-offset: 3px;
+      }
 
-    /* each place shows its own panels */
-    [data-for]{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .45s,visibility 0s .45s}
-    [data-view=home] [data-for~=home],[data-view=case] [data-for~=case],[data-view=board] [data-for~=board],[data-view=about] [data-for~=about]{opacity:1;visibility:visible;pointer-events:auto;transition:opacity .7s .35s,visibility 0s}
+      /* each place shows its own panels */
+      [data-for] {
+        opacity: 0;
+        visibility: hidden;
+        pointer-events: none;
+        transition:
+          opacity 0.45s,
+          visibility 0s 0.45s;
+      }
+      [data-view='home'] [data-for~='home'],
+      [data-view='case'] [data-for~='case'],
+      [data-view='board'] [data-for~='board'],
+      [data-view='about'] [data-for~='about'] {
+        opacity: 1;
+        visibility: visible;
+        pointer-events: auto;
+        transition:
+          opacity 0.7s 0.35s,
+          visibility 0s;
+      }
 
-    .panel,.cap{position:fixed;left:var(--gut);top:50%;transform:translateY(-46%);z-index:2;width:min(440px,calc(100vw - 32px))}
-    .k{font-size:10.5px;letter-spacing:.3em;text-transform:uppercase;color:var(--brass)}
-    .panel h1,.cap h1{font-family:var(--display);font-weight:400;font-size:clamp(40px,4.4vw,64px);line-height:1.02;margin:10px 0 8px}
-    .sc{font-family:var(--italic);font-style:italic;font-size:20px;color:var(--dim);margin:0}
-    .cap .rt{margin-top:10px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);font-variant-numeric:tabular-nums}
-    .cap .rt b{font-weight:500;color:var(--fg)}
-    .go{display:flex;gap:26px;flex-wrap:wrap;margin-top:26px}
-    .go a{color:var(--fg);text-decoration:none;font-size:12px;letter-spacing:.2em;text-transform:uppercase;border-bottom:1px solid var(--brass);padding-bottom:3px}
-    .go a:last-child{border-bottom-color:var(--hair)}
-    .panel .switch{margin-top:24px}
-    .row{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-    .panel .row{margin-top:22px}
-    .panel .row .switch{margin-top:0}
-    .switch{display:inline-flex;border:1px solid var(--hair);border-radius:22px;padding:3px;background:rgba(0,0,0,.25);backdrop-filter:blur(6px)}
-    .switch button{background:none;border:0;color:var(--dim);font:11px var(--sans);letter-spacing:.22em;text-transform:uppercase;padding:8px 16px;border-radius:19px;cursor:pointer}
-    .switch button[aria-pressed=true]{background:var(--fg);color:var(--on)}
-    .order{display:flex;gap:14px;align-items:baseline;font:10.5px var(--sans);letter-spacing:.22em;text-transform:uppercase;color:var(--hair)}
-    .order button{background:none;border:0;color:var(--dim);font:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;padding:2px 0;border-bottom:1px solid transparent}
-    .order button[aria-pressed=true]{color:var(--fg);border-bottom-color:var(--brass)}
+      .panel,
+      .cap {
+        position: fixed;
+        left: var(--gut);
+        top: 50%;
+        transform: translateY(-46%);
+        z-index: 2;
+        width: min(440px, calc(100vw - 32px));
+      }
+      .k {
+        font-size: 10.5px;
+        letter-spacing: 0.3em;
+        text-transform: uppercase;
+        color: var(--brass);
+      }
+      .panel h1,
+      .cap h1 {
+        font-family: var(--display);
+        font-weight: 400;
+        font-size: clamp(40px, 4.4vw, 64px);
+        line-height: 1.02;
+        margin: 10px 0 8px;
+      }
+      .sc {
+        font-family: var(--italic);
+        font-style: italic;
+        font-size: 20px;
+        color: var(--dim);
+        margin: 0;
+      }
+      .cap .rt {
+        margin-top: 10px;
+        font-size: 11px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--dim);
+        font-variant-numeric: tabular-nums;
+      }
+      .cap .rt b {
+        font-weight: 500;
+        color: var(--fg);
+      }
+      .go {
+        display: flex;
+        gap: 26px;
+        flex-wrap: wrap;
+        margin-top: 26px;
+      }
+      .go a {
+        color: var(--fg);
+        text-decoration: none;
+        font-size: 12px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        border-bottom: 1px solid var(--brass);
+        padding-bottom: 3px;
+      }
+      .go a:last-child {
+        border-bottom-color: var(--hair);
+      }
+      .panel .switch {
+        margin-top: 24px;
+      }
+      .row {
+        display: flex;
+        gap: 18px;
+        align-items: center;
+        flex-wrap: wrap;
+      }
+      .panel .row {
+        margin-top: 22px;
+      }
+      .panel .row .switch {
+        margin-top: 0;
+      }
+      .switch {
+        display: inline-flex;
+        border: 1px solid var(--hair);
+        border-radius: 22px;
+        padding: 3px;
+        background: rgba(0, 0, 0, 0.25);
+        backdrop-filter: blur(6px);
+      }
+      .switch button {
+        background: none;
+        border: 0;
+        color: var(--dim);
+        font: 11px var(--sans);
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        padding: 8px 16px;
+        border-radius: 19px;
+        cursor: pointer;
+      }
+      .switch button[aria-pressed='true'] {
+        background: var(--fg);
+        color: var(--on);
+      }
+      .order {
+        display: flex;
+        gap: 14px;
+        align-items: baseline;
+        font: 10.5px var(--sans);
+        letter-spacing: 0.22em;
+        text-transform: uppercase;
+        color: var(--hair);
+      }
+      .order button {
+        background: none;
+        border: 0;
+        color: var(--dim);
+        font: inherit;
+        letter-spacing: inherit;
+        text-transform: inherit;
+        cursor: pointer;
+        padding: 2px 0;
+        border-bottom: 1px solid transparent;
+      }
+      .order button[aria-pressed='true'] {
+        color: var(--fg);
+        border-bottom-color: var(--brass);
+      }
 
-    .deck{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(30px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;flex-direction:column;gap:12px;align-items:center;width:max-content;max-width:calc(100vw - 32px)}
-    .deck .row{flex-wrap:nowrap}
-    .pills{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;max-width:min(720px,calc(100vw - 120px))}
-    .pills button{flex:none;border:1px solid var(--hair);background:var(--chip);color:var(--fg);border-radius:22px;padding:10px 16px;font:12px var(--sans);letter-spacing:.06em;cursor:pointer;backdrop-filter:blur(6px)}
-    .pills button.on{background:var(--fg);color:var(--on);border-color:var(--fg)}
-    .step{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--hair);background:var(--chip);color:var(--fg);font:20px/1 var(--display);cursor:pointer;backdrop-filter:blur(6px)}
-    .zoom{position:fixed;right:var(--gut);bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:3;border:1px solid var(--hair);background:var(--chip);color:var(--fg);border-radius:22px;padding:10px 18px;font:11px var(--sans);letter-spacing:.18em;text-transform:uppercase;cursor:pointer;backdrop-filter:blur(6px)}
-    .hint{position:fixed;right:var(--gut);bottom:calc(130px + env(safe-area-inset-bottom,0px));z-index:3;font-family:var(--italic);font-style:italic;font-size:16px;color:var(--dim)}
+      .deck {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+        z-index: 3;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        align-items: center;
+        width: max-content;
+        max-width: calc(100vw - 32px);
+      }
+      .deck .row {
+        flex-wrap: nowrap;
+      }
+      .pills {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        max-width: min(720px, calc(100vw - 120px));
+      }
+      .pills button {
+        flex: none;
+        border: 1px solid var(--hair);
+        background: var(--chip);
+        color: var(--fg);
+        border-radius: 22px;
+        padding: 10px 16px;
+        font: 12px var(--sans);
+        letter-spacing: 0.06em;
+        cursor: pointer;
+        backdrop-filter: blur(6px);
+      }
+      .pills button.on {
+        background: var(--fg);
+        color: var(--on);
+        border-color: var(--fg);
+      }
+      .step {
+        flex: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        border: 1px solid var(--hair);
+        background: var(--chip);
+        color: var(--fg);
+        font: 20px/1 var(--display);
+        cursor: pointer;
+        backdrop-filter: blur(6px);
+      }
+      .zoom {
+        position: fixed;
+        right: var(--gut);
+        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+        z-index: 3;
+        border: 1px solid var(--hair);
+        background: var(--chip);
+        color: var(--fg);
+        border-radius: 22px;
+        padding: 10px 18px;
+        font: 11px var(--sans);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        cursor: pointer;
+        backdrop-filter: blur(6px);
+      }
+      .hint {
+        position: fixed;
+        right: var(--gut);
+        bottom: calc(130px + env(safe-area-inset-bottom, 0px));
+        z-index: 3;
+        font-family: var(--italic);
+        font-style: italic;
+        font-size: 16px;
+        color: var(--dim);
+      }
 
-    .lists{margin-top:22px;max-height:46vh;overflow-y:auto;scrollbar-width:thin;padding-bottom:22px;mask-image:linear-gradient(to bottom,#000 calc(100% - 22px),transparent)}
-    .list{list-style:none;margin:0;padding:0;display:grid;gap:2px}
-    .list li{display:flex;gap:16px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--hair);font-size:14px}
-    .list .n{font-variant-numeric:tabular-nums;font-size:11px;letter-spacing:.18em;color:var(--brass);width:22px}
-    .list a{text-decoration:none;font-family:var(--display);font-size:19px}
-    .list a em{font-family:var(--italic);color:var(--dim);font-size:16px}
-    .list .empty{color:var(--dim);font-family:var(--italic);font-style:italic}
-    .list li.unbuilt a{color:var(--dim)}
-    .sub{margin:26px 0 6px;font-weight:400;color:var(--dim)}
-    .honour li{padding:5px 0;font-size:13px}
-    .honour .t{font-family:var(--display);font-size:16px;color:var(--dim)}
-    .honour .t em{font-family:var(--italic);font-size:14px;color:var(--dim);opacity:.7}
-    .about p{color:var(--dim);line-height:1.6;font-size:14px;margin:12px 0 0}
-    .about p.fine{font-size:12px;line-height:1.55}
-    .about p a{color:var(--fg);text-decoration-color:var(--hair)}
-    .give{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
-    .give a{display:inline-flex;align-items:center;gap:9px;border:1px solid var(--brass);background:rgba(210,174,108,.08);color:var(--fg);border-radius:22px;padding:9px 16px;font:11px var(--sans);letter-spacing:.16em;text-transform:uppercase;text-decoration:none;backdrop-filter:blur(6px);transition:background .25s,color .25s}
-    .give a:hover{background:var(--brass);color:var(--on)}
-    .give svg{width:14px;height:14px;flex:none;fill:currentColor}
-    .about p.copy{margin-top:22px;color:var(--hair)}
+      .lists {
+        margin-top: 22px;
+        max-height: 46vh;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        padding-bottom: 22px;
+        mask-image: linear-gradient(to bottom, #000 calc(100% - 22px), transparent);
+      }
+      .list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 2px;
+      }
+      .list li {
+        display: flex;
+        gap: 16px;
+        align-items: baseline;
+        padding: 7px 0;
+        border-bottom: 1px solid var(--hair);
+        font-size: 14px;
+      }
+      .list .n {
+        font-variant-numeric: tabular-nums;
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        color: var(--brass);
+        width: 22px;
+      }
+      .list a {
+        text-decoration: none;
+        font-family: var(--display);
+        font-size: 19px;
+      }
+      .list a em {
+        font-family: var(--italic);
+        color: var(--dim);
+        font-size: 16px;
+      }
+      .list .empty {
+        color: var(--dim);
+        font-family: var(--italic);
+        font-style: italic;
+      }
+      .list li.unbuilt a {
+        color: var(--dim);
+      }
+      .sub {
+        margin: 26px 0 6px;
+        font-weight: 400;
+        color: var(--dim);
+      }
+      .honour li {
+        padding: 5px 0;
+        font-size: 13px;
+      }
+      .honour .t {
+        font-family: var(--display);
+        font-size: 16px;
+        color: var(--dim);
+      }
+      .honour .t em {
+        font-family: var(--italic);
+        font-size: 14px;
+        color: var(--dim);
+        opacity: 0.7;
+      }
+      .about p {
+        color: var(--dim);
+        line-height: 1.6;
+        font-size: 14px;
+        margin: 12px 0 0;
+      }
+      .about p.fine {
+        font-size: 12px;
+        line-height: 1.55;
+      }
+      .about p a {
+        color: var(--fg);
+        text-decoration-color: var(--hair);
+      }
+      .give {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 14px;
+      }
+      .give a {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        border: 1px solid var(--brass);
+        background: rgba(210, 174, 108, 0.08);
+        color: var(--fg);
+        border-radius: 22px;
+        padding: 9px 16px;
+        font: 11px var(--sans);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        text-decoration: none;
+        backdrop-filter: blur(6px);
+        transition:
+          background 0.25s,
+          color 0.25s;
+      }
+      .give a:hover {
+        background: var(--brass);
+        color: var(--on);
+      }
+      .give svg {
+        width: 14px;
+        height: 14px;
+        flex: none;
+        fill: currentColor;
+      }
+      .about p.copy {
+        margin-top: 22px;
+        color: var(--hair);
+      }
 
-    .fade{transition:opacity .45s,transform .55s,visibility 0s}
-    .fade.out{opacity:0 !important}
-    .loading{position:fixed;inset:0;display:grid;place-items:center;z-index:5;font-family:var(--italic);font-style:italic;font-size:22px;color:var(--dim);background:var(--bg);transition:opacity .8s}
-    .loading.done{opacity:0;pointer-events:none}
-    .loading.error{font-family:var(--sans);font-style:normal;font-size:14px;padding:24px;text-align:center;line-height:1.6}
-    @media (max-width:760px){
-      header{flex-direction:column;gap:10px}
-      .scrim{background:linear-gradient(180deg,rgba(var(--veil),.6) 0,transparent 16%),linear-gradient(0deg,rgba(var(--veil),.9) 0,rgba(var(--veil),.45) 34%,transparent 54%)}
-      .scrim.deep{background:linear-gradient(0deg,rgba(var(--veil),.95) 0,rgba(var(--veil),.82) 55%,transparent 78%)}
-      .panel,.cap{top:auto;transform:none;bottom:calc(36px + env(safe-area-inset-bottom,0px))}
-      .cap{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
-      .deck{gap:10px} .deck .row{gap:12px;flex-wrap:nowrap} .deck .order span{display:none} .deck .order{gap:10px}
-      .deck .switch button{padding:7px 12px}
-      .panel h1,.cap h1{font-size:36px}
-      .sc{font-size:18px}
-      .lists{max-height:34vh}
-      .about{max-height:calc(100dvh - 140px - env(safe-area-inset-top,0px));overflow-y:auto;scrollbar-width:none;mask-image:linear-gradient(to bottom,#000 calc(100% - 18px),transparent)}
-      .give{gap:8px} .give a{padding:9px 12px;letter-spacing:.1em}
-      .hint{display:none}
-      .zoom{bottom:auto;top:calc(104px + env(safe-area-inset-top,0px))}
-      .deck{bottom:calc(20px + env(safe-area-inset-bottom,0px));width:calc(100vw - 32px)}
-      .pills{max-width:calc(100vw - 120px)}
-    }
-    @media (prefers-reduced-motion:reduce){ .fade,[data-for]{transition:none} }
-  </style>
-</body>
+      .fade {
+        transition:
+          opacity 0.45s,
+          transform 0.55s,
+          visibility 0s;
+      }
+      .fade.out {
+        opacity: 0 !important;
+      }
+      .loading {
+        position: fixed;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        z-index: 5;
+        font-family: var(--italic);
+        font-style: italic;
+        font-size: 22px;
+        color: var(--dim);
+        background: var(--bg);
+        transition: opacity 0.8s;
+      }
+      .loading.done {
+        opacity: 0;
+        pointer-events: none;
+      }
+      .loading.error {
+        font-family: var(--sans);
+        font-style: normal;
+        font-size: 14px;
+        padding: 24px;
+        text-align: center;
+        line-height: 1.6;
+      }
+      @media (max-width: 760px) {
+        header {
+          flex-direction: column;
+          gap: 10px;
+        }
+        .scrim {
+          background:
+            linear-gradient(180deg, rgba(var(--veil), 0.6) 0, transparent 16%),
+            linear-gradient(
+              0deg,
+              rgba(var(--veil), 0.9) 0,
+              rgba(var(--veil), 0.45) 34%,
+              transparent 54%
+            );
+        }
+        .scrim.deep {
+          background: linear-gradient(
+            0deg,
+            rgba(var(--veil), 0.95) 0,
+            rgba(var(--veil), 0.82) 55%,
+            transparent 78%
+          );
+        }
+        .panel,
+        .cap {
+          top: auto;
+          transform: none;
+          bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+        }
+        .cap {
+          bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+        }
+        .deck {
+          gap: 10px;
+        }
+        .deck .row {
+          gap: 12px;
+          flex-wrap: nowrap;
+        }
+        .deck .order span {
+          display: none;
+        }
+        .deck .order {
+          gap: 10px;
+        }
+        .deck .switch button {
+          padding: 7px 12px;
+        }
+        .panel h1,
+        .cap h1 {
+          font-size: 36px;
+        }
+        .sc {
+          font-size: 18px;
+        }
+        .lists {
+          max-height: 34vh;
+        }
+        .about {
+          max-height: calc(100dvh - 140px - env(safe-area-inset-top, 0px));
+          overflow-y: auto;
+          scrollbar-width: none;
+          mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
+        }
+        .give {
+          gap: 8px;
+        }
+        .give a {
+          padding: 9px 12px;
+          letter-spacing: 0.1em;
+        }
+        .hint {
+          display: none;
+        }
+        .zoom {
+          bottom: auto;
+          top: calc(104px + env(safe-area-inset-top, 0px));
+        }
+        .deck {
+          bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+          width: calc(100vw - 32px);
+        }
+        .pills {
+          max-width: calc(100vw - 120px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .fade,
+        [data-for] {
+          transition: none;
+        }
+      }
+    </style>
+  </body>
 </html>
