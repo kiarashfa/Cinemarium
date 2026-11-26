@@ -2,6 +2,7 @@
 // The 404. GitHub Pages serves /404.html for any address it cannot resolve (with a real 404 status), so it stands on
 // its own: plain HTML, no scene to light, every link absolute through the base.
 import Head from '../layouts/Head.astro';
+import ConsentBar from '../components/ConsentBar.astro';
 import { SITE } from '../data/site';
 const base = import.meta.env.BASE_URL;
 ---
@@ -25,8 +26,12 @@ const base = import.meta.env.BASE_URL;
         <a href={base}>Into the club</a>
         <a href={`${base}board/`}>The Board</a>
         <a href={`${base}about/`}>About</a>
+        <button type="button" data-consent-open>
+          Cookie settings
+        </button>
       </nav>
     </main>
+    <ConsentBar />
     <style is:global>
       * {
         box-sizing: border-box;
@@ -106,6 +111,18 @@ const base = import.meta.env.BASE_URL;
         text-transform: uppercase;
         border-bottom: 1px solid var(--hair);
         padding-bottom: 3px;
+      }
+      .go button {
+        background: none;
+        border: 0;
+        border-bottom: 1px solid var(--hair);
+        padding: 0 0 3px;
+        color: inherit;
+        font: inherit;
+        font-size: 12px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        cursor: pointer;
       }
       .go a:first-child {
         border-bottom-color: var(--brass);

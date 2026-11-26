@@ -5,6 +5,7 @@ import { CLUB, TOP, sorted, honourable, label, subtitle, KIND_NAME } from '../da
 import { head, path, titleOf, type Route } from '../data/routes';
 import { COPYRIGHT, SOURCE, SUPPORT } from '../data/site';
 import Head from './Head.astro';
+import ConsentBar from '../components/ConsentBar.astro';
 import PayPal from '../assets/paypal.svg';
 import Coffee from '../assets/buy-me-a-coffee.svg';
 interface Props {
@@ -44,6 +45,9 @@ const also = honourable('series');
         </a>
         <button class="snd" id="snd" aria-pressed="false" title="Room tone">
           Sound off
+        </button>
+        <button class="snd" type="button" data-consent-open>
+          Cookie settings
         </button>
       </nav>
     </header>
@@ -224,9 +228,34 @@ const also = honourable('series');
       </p>
       <p class="fine">
         A personal, non-commercial fan project, not affiliated with any studio, network or rights
-        holder. Titles, characters and the scenes they recall belong to their owners. Visits are
-        counted with Google Analytics.
+        holder. Titles, characters and the scenes they recall belong to their owners.
       </p>
+      <section id="privacy" aria-labelledby="privacy-h">
+        <h2 class="k sub" id="privacy-h">
+          Privacy
+        </h2>
+        <p>
+          Cinemarium has no server and no accounts. Your settings and choices stay in this browser.
+        </p>
+        <p>
+          <strong class="lbl">Analytics</strong>
+          If you accept analytics in the cookie bar, Google Analytics counts visits to this site:
+          the page, which part of the world you visit from and your browser type. It never receives
+          your settings and choices, and if you decline it is not loaded at all. One answer covers
+          every project on kiarashfa.github.io. You can change it at any time:{' '}
+          <button type="button" class="lnk" data-consent-open>
+            Cookie settings
+          </button>
+          {'.'}
+        </p>
+        <p>
+          Questions about privacy? Open an issue on{' '}
+          <a href={`${SOURCE}/issues`} rel="noopener">
+            GitHub
+          </a>{' '}
+          or write to kiarashfa@gmail.com.
+        </p>
+      </section>
       <div class="go">
         <a href={base}>Back into the club</a>
         <a href={SOURCE} rel="noopener">
@@ -237,6 +266,8 @@ const also = honourable('series');
     </section>
 
     <div class="hint" id="hint" data-for="home case board"></div>
+
+    <ConsentBar />
 
     <script>
       import { startClub } from '../scene/club';
@@ -352,6 +383,19 @@ const also = honourable('series');
       button:focus-visible {
         outline: 1px solid var(--brass);
         outline-offset: 3px;
+      }
+
+      /* the cookie bar sits over the bottom edge until it is answered: the controls there rise above it */
+      @property --bar {
+        syntax: '<length>';
+        inherits: true;
+        initial-value: 0px;
+      }
+      body {
+        transition: --bar 0.3s;
+      }
+      body:has([data-consent]:not([hidden])) {
+        --bar: 56px;
       }
 
       /* each place shows its own panels */
@@ -502,7 +546,7 @@ const also = honourable('series');
         position: fixed;
         left: 50%;
         transform: translateX(-50%);
-        bottom: calc(30px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(30px + var(--bar) + env(safe-area-inset-bottom, 0px));
         z-index: 3;
         display: flex;
         flex-direction: column;
@@ -553,7 +597,7 @@ const also = honourable('series');
       .zoom {
         position: fixed;
         right: var(--gut);
-        bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(76px + var(--bar) + env(safe-area-inset-bottom, 0px));
         z-index: 3;
         border: 1px solid var(--hair);
         background: var(--chip);
@@ -569,7 +613,7 @@ const also = honourable('series');
       .hint {
         position: fixed;
         right: var(--gut);
-        bottom: calc(130px + env(safe-area-inset-bottom, 0px));
+        bottom: calc(130px + var(--bar) + env(safe-area-inset-bottom, 0px));
         z-index: 3;
         font-family: var(--italic);
         font-style: italic;
@@ -645,6 +689,11 @@ const also = honourable('series');
         color: var(--dim);
         opacity: 0.7;
       }
+      .about {
+        max-height: calc(100dvh - 200px);
+        overflow-y: auto;
+        scrollbar-width: thin;
+      }
       .about p {
         color: var(--dim);
         line-height: 1.6;
@@ -655,9 +704,23 @@ const also = honourable('series');
         font-size: 12px;
         line-height: 1.55;
       }
-      .about p a {
+      .about p a,
+      .about p .lnk {
         color: var(--fg);
         text-decoration-color: var(--hair);
+      }
+      .about p .lnk {
+        background: none;
+        border: 0;
+        padding: 0;
+        font: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      .about .lbl {
+        display: block;
+        color: var(--fg);
+        font-weight: 600;
       }
       .give {
         display: flex;
@@ -733,6 +796,9 @@ const also = honourable('series');
         line-height: 1.6;
       }
       @media (max-width: 760px) {
+        body:has([data-consent]:not([hidden])) {
+          --bar: 140px;
+        }
         header {
           flex-direction: column;
           gap: 10px;
@@ -759,10 +825,10 @@ const also = honourable('series');
         .cap {
           top: auto;
           transform: none;
-          bottom: calc(36px + env(safe-area-inset-bottom, 0px));
+          bottom: calc(36px + var(--bar) + env(safe-area-inset-bottom, 0px));
         }
         .cap {
-          bottom: calc(132px + env(safe-area-inset-bottom, 0px));
+          bottom: calc(132px + var(--bar) + env(safe-area-inset-bottom, 0px));
         }
         .deck {
           gap: 10px;
@@ -791,7 +857,7 @@ const also = honourable('series');
           max-height: 34vh;
         }
         .about {
-          max-height: calc(100dvh - 140px - env(safe-area-inset-top, 0px));
+          max-height: calc(100dvh - 140px - var(--bar) - env(safe-area-inset-top, 0px));
           overflow-y: auto;
           scrollbar-width: none;
           mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent);
@@ -811,7 +877,7 @@ const also = honourable('series');
           top: calc(104px + env(safe-area-inset-top, 0px));
         }
         .deck {
-          bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+          bottom: calc(20px + var(--bar) + env(safe-area-inset-bottom, 0px));
           width: calc(100vw - 32px);
         }
         .pills {

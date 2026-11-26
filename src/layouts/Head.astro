@@ -1,8 +1,8 @@
 ---
-// The head every page shares: title and description, icons, the link-preview card, fonts and analytics.
+// The head every page shares: title and description, icons, the link-preview card and fonts.
 import '../styles/fonts.css';
 import '../styles/tokens.css';
-import { SITE, BG, GA_ID } from '../data/site';
+import { SITE, BG } from '../data/site';
 interface Props {
   title: string;
   description: string;
@@ -42,13 +42,3 @@ const card = new URL(`${base}og-image.jpg`, Astro.site).href;
 <meta name="twitter:title" content={title} />
 <meta name="twitter:description" content={description} />
 <meta name="twitter:image" content={card} />
-
-{import.meta.env.PROD && (
-  <>
-    <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}></script>
-    <script
-      is:inline
-      set:html={`window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(GA_ID)});`}
-    ></script>
-  </>
-)}

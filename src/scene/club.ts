@@ -329,6 +329,9 @@ export async function startClub(canvas: HTMLCanvasElement) {
     if (!a.pathname.startsWith(import.meta.env.BASE_URL)) return;
     e.preventDefault();
     go(parse(a.pathname));
+    // a link to a section of the page (About's #privacy) scrolls the panel to it
+    if (/^#[\w-]+$/.test(a.hash))
+      document.querySelector(a.hash)?.scrollIntoView({ block: 'start' });
   });
   // the lists and their order
   for (const b of $$('[data-kind]'))

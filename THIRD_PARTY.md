@@ -31,7 +31,7 @@ Subsets of the three are also bundled in `scripts/brand/fonts/` (license texts i
 | --- | --- | --- |
 | [OMDb API](https://www.omdbapi.com) | IMDb ratings and vote counts, fetched at build time. Ratings are © [IMDb](https://www.imdb.com). | Data licensed [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/) |
 | [TMDB](https://www.themoviedb.org) | Title details, fetched at build time | See Required notices |
-| Google Analytics | Counting visits | Google's terms for Google Analytics |
+| Google Analytics | Counting visits, only after the visitor accepts it in the cookie bar | Google's terms for Google Analytics |
 
 ## Media
 
