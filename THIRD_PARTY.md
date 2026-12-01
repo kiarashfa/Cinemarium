@@ -39,6 +39,8 @@ Subsets of the three are also bundled in `scripts/brand/fonts/` (license texts i
 
 The people in the rooms (`public/rooms/*/people/*.glb`) are derived from avatars and motion-capture animations of the [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox): re-dressed by texture edits, reshaped, and with clips retargeted and layered. The library is Copyright (c) 2020 Microsoft and licensed under the MIT License; its full text is reproduced under License texts. Many of the heads listed below are set on Rocketbox bodies.
 
+Two character heads (`jules.glb` and `coffey.glb`) were generated with Tripo Studio.
+
 ### Textures, props and light: CC0
 
 Released into the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/); credited with thanks.

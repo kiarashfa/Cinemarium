@@ -395,7 +395,6 @@ const ROOMS = {
     for (const m of [
       'bananas',
       'food_apple_01',
-      'food_pears_asian_01',
       'wooden_cutting_board',
       'potted_plant_02',
       'desk_lamp_arm_01',
@@ -468,7 +467,6 @@ const ROOMS = {
     ])
       await polyhaven(t, '2k', 'tex');
     for (const m of [
-      'hanging_picture_frame_01',
       'desk_lamp_arm_01',
       'office_notepads',
       'binder_notebook',
@@ -1646,7 +1644,6 @@ ROOMS['mr-robot'] = async () => {
     'worn_concrete_floor',
     'old_linoleum_flooring_01',
     'painted_metal_shutter',
-    'rusty_metal_shutter',
     'corrugated_iron_02',
     'ceiling_interior',
     'painted_concrete',
@@ -1660,13 +1657,10 @@ ROOMS['mr-robot'] = async () => {
     await polyhaven(t, '2k', 'tex');
   for (const m of [
     'service_pistol',
-    'mounted_fluorescent_lights',
-    'metal_office_desk',
     'classic_laptop',
     'cardboard_box_01',
     'metal_trash_can',
     'korean_fire_extinguisher_01',
-    'modular_electric_cables',
     'plastic_crate_01',
   ])
     await polyhaven(m, '1k', 'gltf');
