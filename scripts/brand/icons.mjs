@@ -1,5 +1,5 @@
 /**
- * App icons: apple-touch-icon, icon-192 and icon-512, drawn from this site's own mark and ground colour.
+ * App icons: apple-touch-icon, icon-192, icon-512 and icon-maskable-512, drawn from this site's own mark and ground colour.
  *
  *   npm run brand:icons             write the icons
  *   npm run brand:icons -- --check  exit 1 if a committed icon differs from what the current config would produce
@@ -90,6 +90,7 @@ const outputs = {
   'public/apple-touch-icon.png': await icon(180, 0.1),
   'public/icon-192.png': await icon(192, 0.06),
   'public/icon-512.png': await icon(512, 0.06),
+  'public/icon-maskable-512.png': await icon(512, 0.22),
 };
 
 let stale = 0;
