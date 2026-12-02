@@ -10,26 +10,181 @@ const base = import.meta.env.BASE_URL;
 <!doctype html>
 <html lang="en">
   <head>
-    <Head title={`Not found · ${SITE}`} description="No case stands at this address." noindex />
+    <Head title={`Not found · ${SITE}`} description="There is no page at this address." noindex />
   </head>
   <body>
     <header>
-      <a class="mk" href={base}>
+      <a class="nf-brand" href={base}>
         Cinem<i>arium</i>
       </a>
     </header>
-    <main>
-      <div class="k">404</div>
-      <h1>No case here</h1>
-      <p class="sc">Nothing stands at this address. The club is just through the door.</p>
-      <nav class="go" aria-label="Ways back">
-        <a href={base}>Into the club</a>
-        <a href={`${base}board/`}>The Board</a>
-        <a href={`${base}about/`}>About</a>
-        <button type="button" data-consent-open>
-          Cookie settings
-        </button>
-      </nav>
+    <main class="nf">
+      <div class="nf-text">
+        <div class="nf-eyebrow">404</div>
+        <h1>No case here</h1>
+        <p class="nf-lede">Nothing stands at this address. The club is just through the door.</p>
+        <nav class="nf-ways" aria-label="Ways back">
+          <a href={base}>Into the club</a>
+          <a href={`${base}board/`}>The Board</a>
+          <a href={`${base}about/`}>About</a>
+          <button type="button" data-consent-open>
+            Cookie settings
+          </button>
+        </nav>
+      </div>
+
+      <!-- An empty display case under its spotlight: the cushion keeps the dent of whatever stood on it. -->
+      <svg class="nf-art" viewBox="0 0 460 540" aria-hidden="true">
+        <defs>
+          <linearGradient id="nc-beam" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffe6b0" stop-opacity="0.42" />
+            <stop offset="0.55" stop-color="#d2ae6c" stop-opacity="0.16" />
+            <stop offset="1" stop-color="#d2ae6c" stop-opacity="0.04" />
+          </linearGradient>
+          <radialGradient id="nc-pool" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#d2ae6c" stop-opacity="0.34" />
+            <stop offset="1" stop-color="#d2ae6c" stop-opacity="0" />
+          </radialGradient>
+          <radialGradient id="nc-shadow" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#000" stop-opacity="0.7" />
+            <stop offset="1" stop-color="#000" stop-opacity="0" />
+          </radialGradient>
+          <linearGradient id="nc-stone" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#1b1813" />
+            <stop offset="0.5" stop-color="#26211a" />
+            <stop offset="1" stop-color="#14110d" />
+          </linearGradient>
+          <linearGradient id="nc-brass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ecd49a" />
+            <stop offset="0.5" stop-color="#b8924d" />
+            <stop offset="1" stop-color="#8d6c34" />
+          </linearGradient>
+          <linearGradient id="nc-glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#e8f0f4" stop-opacity="0.1" />
+            <stop offset="1" stop-color="#e8f0f4" stop-opacity="0.02" />
+          </linearGradient>
+          <radialGradient id="nc-velvet" cx="0.5" cy="0.35" r="0.7">
+            <stop offset="0" stop-color="#6a2a30" />
+            <stop offset="1" stop-color="#2a1013" />
+          </radialGradient>
+          <radialGradient id="nc-lit" cx="0.5" cy="0.5" r="0.5">
+            <stop offset="0" stop-color="#ffe6b0" stop-opacity="0.38" />
+            <stop offset="1" stop-color="#ffe6b0" stop-opacity="0" />
+          </radialGradient>
+        </defs>
+
+        <ellipse cx="230" cy="512" rx="190" ry="20" fill="url(#nc-shadow)" />
+        <ellipse cx="230" cy="508" rx="170" ry="16" fill="url(#nc-pool)" />
+
+        <!-- Pedestal -->
+        <path d="M110 400h240v100H110z" fill="url(#nc-stone)" />
+        <path d="M350 400l20-16v100l-20 16z" fill="#0f0d0a" />
+        <path d="M110 400l20-16h240l-20 16z" fill="#2c261d" />
+        <path d="M110 400h240" stroke="url(#nc-brass)" stroke-width="3" />
+        <path d="M98 500h264v14H98z" fill="#1a1712" stroke="#3a3326" />
+        <path d="M98 500h264" stroke="#d2ae6c" stroke-opacity="0.5" />
+        <g>
+          <rect x="158" y="426" width="144" height="50" rx="3" fill="url(#nc-brass)" />
+          <rect
+            x="162"
+            y="430"
+            width="136"
+            height="42"
+            rx="2"
+            fill="none"
+            stroke="#5c4420"
+            stroke-opacity="0.7"
+          />
+          <text
+            x="230"
+            y="449"
+            text-anchor="middle"
+            font-size="17"
+            fill="#2a1e0c"
+            style="font-family: var(--display)"
+          >
+            No. 404
+          </text>
+          <text
+            x="230"
+            y="465"
+            text-anchor="middle"
+            font-size="8.5"
+            letter-spacing="3"
+            fill="#3a2a10"
+            style="font-family: var(--sans)"
+          >
+            ON LOAN
+          </text>
+        </g>
+
+        <!-- Case interior -->
+        <path d="M130 170h200v220H130z" fill="#0b0a08" />
+        <path d="M150 154h200v220H150z" fill="#0e0c09" />
+        <path d="M130 372l20-14h200l-20 14z" fill="#201a12" />
+        <path d="M130 372h200v18H130z" fill="#17130e" />
+        <path d="M130 372h200" stroke="#d2ae6c" stroke-opacity="0.45" />
+        <ellipse cx="236" cy="352" rx="62" ry="16" fill="url(#nc-velvet)" />
+        <ellipse
+          cx="236"
+          cy="350"
+          rx="62"
+          ry="15"
+          fill="none"
+          stroke="#9b4a52"
+          stroke-opacity="0.5"
+        />
+        <ellipse cx="238" cy="352" rx="30" ry="7" fill="#1c0a0c" opacity="0.85" />
+        <ellipse
+          cx="238"
+          cy="350.5"
+          rx="30"
+          ry="6.5"
+          fill="none"
+          stroke="#c97a82"
+          stroke-opacity="0.35"
+        />
+
+        <!-- The spotlight and its beam -->
+        <rect
+          x="214"
+          y="6"
+          width="32"
+          height="20"
+          rx="3"
+          fill="#15120d"
+          stroke="url(#nc-brass)"
+          stroke-width="2"
+        />
+        <circle cx="230" cy="26" r="7" fill="#ffe6b0" opacity="0.9" />
+        <path d="M222 28h16l112 352H118z" fill="url(#nc-beam)" />
+        <ellipse cx="236" cy="352" rx="84" ry="20" fill="url(#nc-lit)" />
+        <g fill="#ffe6b0">
+          <circle cx="214" cy="130" r="1.6" opacity="0.7" />
+          <circle cx="246" cy="96" r="1.2" opacity="0.6" />
+          <circle cx="262" cy="170" r="1.8" opacity="0.5" />
+          <circle cx="200" cy="214" r="1.4" opacity="0.5" />
+          <circle cx="280" cy="240" r="1.6" opacity="0.45" />
+          <circle cx="226" cy="262" r="1.2" opacity="0.55" />
+          <circle cx="172" cy="300" r="1.4" opacity="0.4" />
+          <circle cx="300" cy="300" r="1.2" opacity="0.4" />
+        </g>
+
+        <!-- Glass: reflections over the front and the top -->
+        <path d="M130 170h200v220H130z" fill="url(#nc-glass)" />
+        <path d="M150 154l180 16H130z" fill="#e8f0f4" opacity="0.06" />
+        <path d="M148 178h34l-48 196h-4z" fill="#e8f0f4" opacity="0.07" />
+        <path d="M196 178h12l-46 196h-9z" fill="#e8f0f4" opacity="0.05" />
+        <path d="M330 170l20-16v220l-20 16z" fill="#e8f0f4" opacity="0.035" />
+
+        <!-- Brass frame -->
+        <g fill="none" stroke="url(#nc-brass)" stroke-linejoin="round">
+          <path d="M130 170h200v220H130z" stroke-width="3" />
+          <path d="M130 170l20-16h200l-20 16" stroke-width="2.5" />
+          <path d="M350 154v220l-20 16" stroke-width="2.5" />
+        </g>
+        <path d="M126 168h208v6H126z" fill="url(#nc-brass)" opacity="0.9" />
+      </svg>
     </main>
     <ConsentBar />
     <style is:global>
@@ -61,24 +216,49 @@ const base = import.meta.env.BASE_URL;
       header {
         padding: calc(24px + env(safe-area-inset-top, 0px)) var(--gut) 0;
       }
-      .mk {
+      .nf-brand {
         font-family: var(--display);
         font-size: 22px;
         text-decoration: none;
       }
-      .mk i {
+      .nf-brand i {
         font-family: var(--italic);
         font-weight: 300;
       }
       main {
         flex: 1;
         display: flex;
-        flex-direction: column;
+        align-items: center;
         justify-content: center;
-        padding: 48px var(--gut) 15vh;
-        max-width: min(560px, 100vw);
+        gap: clamp(24px, 6vw, 90px);
+        padding: 32px var(--gut) 8vh;
       }
-      .k {
+      .nf-text {
+        flex: 0 1 540px;
+        min-width: 0;
+      }
+      .nf-art {
+        flex: 0 0 min(34vw, 420px);
+        width: min(34vw, 420px);
+        height: auto;
+      }
+      @media (max-width: 820px) {
+        main {
+          flex-direction: column;
+          align-items: flex-start;
+          justify-content: flex-start;
+          padding-top: 40px;
+        }
+        .nf-text {
+          flex: none;
+        }
+        .nf-art {
+          flex: none;
+          width: min(70vw, 300px);
+          align-self: center;
+        }
+      }
+      .nf-eyebrow {
         font-size: 10.5px;
         letter-spacing: 0.3em;
         text-transform: uppercase;
@@ -91,20 +271,20 @@ const base = import.meta.env.BASE_URL;
         line-height: 1.02;
         margin: 10px 0 8px;
       }
-      .sc {
+      .nf-lede {
         font-family: var(--italic);
         font-style: italic;
         font-size: 20px;
         color: var(--dim);
         margin: 0;
       }
-      .go {
+      .nf-ways {
         display: flex;
         gap: 26px;
         flex-wrap: wrap;
         margin-top: 26px;
       }
-      .go a {
+      .nf-ways a {
         text-decoration: none;
         font-size: 12px;
         letter-spacing: 0.2em;
@@ -112,7 +292,7 @@ const base = import.meta.env.BASE_URL;
         border-bottom: 1px solid var(--hair);
         padding-bottom: 3px;
       }
-      .go button {
+      .nf-ways button {
         background: none;
         border: 0;
         border-bottom: 1px solid var(--hair);
@@ -124,7 +304,7 @@ const base = import.meta.env.BASE_URL;
         text-transform: uppercase;
         cursor: pointer;
       }
-      .go a:first-child {
+      .nf-ways a:first-child {
         border-bottom-color: var(--brass);
       }
     </style>
