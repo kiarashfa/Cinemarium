@@ -1,6 +1,6 @@
 {
   "name": "cinemarium",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
   "description": "Ten series and ten films, each a small living room under glass, rendered in the browser.",
