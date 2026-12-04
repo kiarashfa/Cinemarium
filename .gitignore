@@ -26,3 +26,5 @@ public/rooms/**/*.exr
 # Python bytecode (Blender writes it next to the scripts)
 __pycache__/
 *.pyc
+tests/e2e/.results/
+tests/e2e/.report/
