@@ -466,11 +466,7 @@ const ROOMS = {
       'white_plaster_02',
     ])
       await polyhaven(t, '2k', 'tex');
-    for (const m of [
-      'desk_lamp_arm_01',
-      'office_notepads',
-      'binder_notebook',
-    ])
+    for (const m of ['desk_lamp_arm_01', 'office_notepads', 'binder_notebook'])
       await polyhaven(m, '1k', 'gltf');
     for (const t of ['Carpet012', 'Carpet013']) await ambientcg(t);
   },

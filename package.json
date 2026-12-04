@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Ten series and ten films, each a small living room under glass, rendered in the browser.",
+  "engines": {
+    "node": ">=26"
+  },
   "scripts": {
     "dev": "astro dev --host 127.0.0.1 --port 4321",
     "build": "astro build",
