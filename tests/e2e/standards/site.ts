@@ -32,6 +32,11 @@ export interface Site {
    * the line to be removed. Each one is a to-do for the owner.
    */
   knownIssues?: Record<string, string>;
+  /**
+   * Stop the page's animation frames in the tests of the cookie bar (default false). For a site
+   * that draws without pause (WebGL): with no GPU such a page is too busy to answer a click in time.
+   */
+  stillCookieBar?: boolean;
 }
 
 /** Fixes the base to have a leading and a trailing slash (a Pages variable may have neither). */

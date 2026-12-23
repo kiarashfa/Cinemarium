@@ -37,6 +37,19 @@ function knownIssue(id: string) {
   test.fail(reason !== undefined, reason);
 }
 
+/**
+ * The cookie bar needs no animation frames, so where the site asks (`stillCookieBar`), a page that
+ * draws without pause is held still for the tests of the bar.
+ */
+function holdStill() {
+  if (!site.stillCookieBar) return;
+  test.beforeEach(async ({ context }) => {
+    await context.addInitScript(() => {
+      window.requestAnimationFrame = () => 0;
+    });
+  });
+}
+
 const bar = (page: Page) => page.locator('[data-consent]');
 const choice = (page: Page, value: 'granted' | 'denied') =>
   bar(page).locator(`[data-consent-choice="${value}"]`);
@@ -116,6 +129,7 @@ test.describe('pages stay clean', () => {
 if (analytics) {
   test.describe('cookie bar', () => {
     test.use(FRESH);
+    holdStill();
 
     test('shows on a first visit and sends nothing before a choice', async ({
       page,
@@ -248,6 +262,7 @@ if (site.axe !== false) {
     if (analytics) {
       test.describe('with the cookie bar open', () => {
         test.use(FRESH);
+        holdStill();
         for (const scheme of ['light', 'dark'] as const) {
           test(`home page, ${scheme}`, async ({ page }) => {
             await page.emulateMedia({ colorScheme: scheme, reducedMotion: 'reduce' });
