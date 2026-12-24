@@ -34,7 +34,10 @@ const also = honourable('series');
     <div class="scrim deep" data-for="board about"></div>
     <header>
       <a class="mk" href={base}>
-        Cinem<i>arium</i>
+        <img src={`${base}favicon.svg`} alt="" width="28" height="28" />
+        <span>
+          Cinem<i>arium</i>
+        </span>
       </a>
       <nav aria-label="The club">
         <a href={path({ view: 'board' })} data-nav="board">
@@ -345,6 +348,9 @@ const also = honourable('series');
         letter-spacing: 0.04em;
       }
       .mk {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
         font-family: var(--display);
         font-size: 22px;
         color: var(--fg);

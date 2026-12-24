@@ -16,7 +16,6 @@
     "meta": "node tools/meta.mjs",
     "shot": "node tools/shots/shot.mjs",
     "brand": "node scripts/brand/brand.ts",
-    "brand:icons": "node scripts/brand/icons.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test:e2e": "playwright test --config tests/e2e/playwright.config.ts"
